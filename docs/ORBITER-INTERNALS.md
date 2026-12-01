@@ -445,6 +445,7 @@ get stuck on a random commit between releases. So the main project is checked re
 | 2026-11-29 | `48c30c77..48c30c77` | No new commits; no new tags or releases | None | `48c30c77` |
 | 2026-11-30 | `48c30c77..48c30c77` | No new commits; no new tags or releases | None | `48c30c77` |
 | 2026-12-01 | `48c30c77..10e30674` | 1 commit: `Fix Map MFD crash when relaunching a scenario (#757)` — `MfdMap.cpp` (the saved Map MFD parameters are restored only if the reference body is in the current planetary system), `VectorMap.cpp` (`SetCBody` accepts a null body); no new tags or releases | None: the OLC plugin does not use the Map MFD, the SDK has not changed. The reference in section 19 is recounted: `MfdMap.cpp:549` → `:556` (checked by line content) | `10e30674` |
+| 2026-12-02 | `10e30674..10e30674` | No new commits; no new tags or releases | None | `10e30674` |
 
 ## 14. The plugin outside the frame: pause, windows, threads
 
