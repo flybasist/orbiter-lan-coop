@@ -4,7 +4,7 @@
 
 This describes only what OLC relies on. It is not a full description of Orbiter.
 
-- **Base commit:** `48c30c77750587f6af8f59c3a7077161f838d378` (main, 2026-11-22).
+- **Base commit:** `10e30674a3999eea2a6862954f7df0d75349fdc1` (main, 2026-11-29).
   All references like `Src/Orbiter/Orbiter.cpp:1113` are paths and lines in this commit.
 - **Where to read:** a clone of `orbitersim/orbiter` (the owner's is `~/Documents/github/orbiter`).
   The clone is read-only: nothing is changed in it, it is only updated from GitHub.
@@ -444,6 +444,7 @@ get stuck on a random commit between releases. So the main project is checked re
 | 2026-11-28 | `48c30c77..48c30c77` | No new commits; no new tags or releases | None | `48c30c77` |
 | 2026-11-29 | `48c30c77..48c30c77` | No new commits; no new tags or releases | None | `48c30c77` |
 | 2026-11-30 | `48c30c77..48c30c77` | No new commits; no new tags or releases | None | `48c30c77` |
+| 2026-12-01 | `48c30c77..10e30674` | 1 commit: `Fix Map MFD crash when relaunching a scenario (#757)` — `MfdMap.cpp` (the saved Map MFD parameters are restored only if the reference body is in the current planetary system), `VectorMap.cpp` (`SetCBody` accepts a null body); no new tags or releases | None: the OLC plugin does not use the Map MFD, the SDK has not changed. The reference in section 19 is recounted: `MfdMap.cpp:549` → `:556` (checked by line content) | `10e30674` |
 
 ## 14. The plugin outside the frame: pause, windows, threads
 
@@ -739,7 +740,7 @@ reach the pilot's vessel on the host.
   (`VesselAPI.h:5343`); a frequency is a step 0…NAV_RADIO_NSTEP, `freq = step*0.05 +
   NAV_RADIO_FREQ_MIN` (`Vessel.cpp:1070-1076`). A vessel has `nnav` receivers (2 by default,
   `Vessel.cpp:745`).
-- **MFD Map** (`MfdMap.cpp:549`) sets the landing target `SetLandingTarget(Base*)`; it has no public
+- **MFD Map** (`MfdMap.cpp:556`) sets the landing target `SetLandingTarget(Base*)`; it has no public
   SDK access and only affects hints (`Vessel.cpp:7037`). No need to send it.
 - **Docking** changes nothing in the vessel except its own port selection (the IDS frequency of a
   port, `SetIDSChannel`, belongs to the target and is not changed by the navigator).
