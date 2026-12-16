@@ -4,7 +4,7 @@
 
 This describes only what OLC relies on. It is not a full description of Orbiter.
 
-- **Base commit:** `10e30674a3999eea2a6862954f7df0d75349fdc1` (main, 2026-11-29).
+- **Base commit:** `1f4bde6ea00980a2c9dc7b984e17c6d61fc021ff` (main, 2026-12-16).
   All references like `Src/Orbiter/Orbiter.cpp:1113` are paths and lines in this commit.
 - **Where to read:** a clone of `orbitersim/orbiter` (the owner's is `~/Documents/github/orbiter`).
   The clone is read-only: nothing is changed in it, it is only updated from GitHub.
@@ -460,6 +460,7 @@ get stuck on a random commit between releases. So the main project is checked re
 | 2026-12-14 | `10e30674..10e30674` | No new commits; no new tags or releases; #735: draft, updated 2026-12-13 | None | `10e30674` |
 | 2026-12-15 | `10e30674..10e30674` | No new commits; no new tags or releases; #735: draft, updated 2026-12-13 | None | `10e30674` |
 | 2026-12-16 | `10e30674..10e30674` | No new commits; no new tags or releases; #735: draft, updated 2026-12-13 | None | `10e30674` |
+| 2026-12-17 | `10e30674..1f4bde6e` | 1 commit: `Fix external MFDs detaching strangely (#767)` — `DlgMgr.cpp`, two lines in `InitImGui` (`ConfigViewportsNoDefaultParent = false`: detached windows stay owned by the main window); no new tags or releases; #735: draft, updated 2026-12-16 | None: the SDK and the paths OLC uses did not change; the `DlgMgr.cpp` reference below the insertion is shifted by 2 lines | `1f4bde6e` |
 
 ## 14. The plugin outside the frame: pause, windows, threads
 
@@ -605,7 +606,7 @@ Research I4 (2026-11-07).
 - `oapiAddNotification` — pop-up notifications (connected, disconnected).
 - `oapiCreateAnnotation` — permanent text on screen, only in a session and with a graphics
   client. Since commit `dabade26` the label is drawn through ImGui: `DialogManager::ImGuiNewFrame`
-  goes over all labels (`DlgMgr.cpp:571-573`), so it is visible while paused too, but disappears
+  goes over all labels (`DlgMgr.cpp:573-575`), so it is visible while paused too, but disappears
   together with the windows when the interface is hidden (`Orbiter.cpp:1024-1025`). The text is expected in UTF-8;
   a string that is not valid UTF-8 is treated as Windows-1252 and converted
   (`ScreenAnnotation::SetText`, `GraphicsAPI.cpp:837`). The SDK call and the ABI are the same; `GraphicsClient::clbkCreateAnnotation`

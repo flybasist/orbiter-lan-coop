@@ -6,7 +6,7 @@
 
 Changes after `v0.1`. The protocol has not changed: the round 1 package works with a host from this branch.
 
-- **Orbiter base commit** — `10e30674` (check of 2026-12-01). The new Orbiter command line options
+- **Orbiter base commit** — `1f4bde6e` (check of 2026-12-17). The new Orbiter command line options
   (check of 2026-11-23) are described in `docs/ORBITER-INTERNALS.md`, section 15; the Map MFD crash
   fix (2026-12-01) does not touch OLC.
 - **Core build on Linux in GitHub Actions:** the `linux` job builds `olc-core` and runs the tests.
