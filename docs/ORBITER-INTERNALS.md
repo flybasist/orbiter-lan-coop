@@ -237,8 +237,9 @@ Important details:
   reset when the key is released.
 - Control surfaces: the core writes into a "temporary" target, while `SetControlSurfaceLevel` from the SDK
   always writes into the permanent one, overwriting the trim (`Vessel.cpp:10875`). We will have to drive the trim ourselves.
-- **Held keys cannot be delivered to `clbkConsumeDirectKey` of another vessel.**
-  Add-ons' own held keys (not the standard ones) will not work on the host.
+- **The core itself delivers held keys to `clbkConsumeDirectKey` only for the vessel in
+  focus.** Add-ons' own held keys will not work on the host by themselves; the workaround is
+  that the host plugin calls the public callback itself (section 23).
 
 ### Single presses
 
@@ -263,6 +264,37 @@ Important details:
   (`Orbiter.cpp:2460-2470`), it is visible through `GetThrusterGroupLevel`.
 - A plugin's own DirectInput polling will most likely not get the device while the core's joystick
   is on (exclusive mode). Not checked.
+
+### If PR #735 is merged (draft, checked 2026-12-19)
+
+PR orbitersim/orbiter#735 (TheGondos, "[Prototype] Support for multiple input controllers")
+changes input: DirectInput → SDL3, a graph of "action" nodes with a setup wizard, an action API
+for add-ons. It is still a draft, so OLC changes nothing. Reading of the diff as of 2026-12-18 (no
+line numbers: the code is not in the branch yet):
+
+- **Action API:** `oapiRegisterActionGroup` / `oapiUnregisterActionGroup` (`OrbiterAPI.h`),
+  `VESSEL::SubscribeActionGroup` / `UnsubscribeActionGroup` (`VesselAPI.h`), example: HST.
+  An action reaches **only the vessel in focus on this machine**
+  (`InputController::SubscribeActionGroup` in `Src/Orbiter/Input/Controller.cpp`:
+  `vessel == currentVessel`).
+- **What the prototype lacks and OLC needs:** a way for the plugin to learn about the pilot's
+  action on the client and to trigger the same action on the right vessel on the host (not in
+  focus). Without it the action on the client changes the local copy, which the next host frame
+  overwrites, and the host never learns of it. This is a small addition to the PR's design, a
+  candidate for a request to its author (the owner decides).
+- **Old add-ons** will not get the API by themselves: for them the `clbkConsumeDirectKey`
+  workaround stays (section 23). There will be two paths.
+- **What breaks or changes in OLC:**
+  - the result of `clbkProcessKeyboardBuffered` is ignored (`Orbiter::BroadcastBufferedKeyboardEvent`):
+    a plugin can no longer swallow a single press, so Ctrl+Alt+U and Ctrl+Alt+S reach the core too;
+  - `clbkProcessKeyboardImmediate` and the shared `simkstate` stay, but vessel control may also
+    go through graph nodes: check on a rig that clearing keys on the client still keeps them
+    from being applied locally;
+  - the joystick goes through SDL3 (`UserJoyInput`); check that `GetManualControlLevel` on the
+    client still sees the stick.
+- **Compatibility:** Orbiter 2024 has no such API, so OLC supports both versions; passing
+  actions means a new protocol message (group name, action number, value) and a new protocol
+  version.
 
 ### `oapiGetKeyState`
 
@@ -352,6 +384,31 @@ Orbiter already has "a vessel controlled from outside": the recording playback m
 For OLC this is a model of how the client should drive "foreign" vessels. If `DefSetStateEx`
 turns out too crude, the natural hook for a PR to the core is "an external vessel state
 source" modelled on playback.
+
+### Can playback be adapted for the OLC client (2026-12-19, base `1f4bde6e`)
+
+No: it would be a workaround worse than the original problem.
+
+- The recording is read **once**, when the vessel is created: `FRecorder_Read`
+  (`FlightRecorder.cpp:357`) loads `.pos`/`.att` into memory in full, and then `FRecorder_Play`
+  only interpolates. Live data from the network cannot be fed in, except through the core's
+  private memory.
+- The mode is switched on **only by the scenario**: the vessel's `FLIGHTDATA` line
+  (`Vesselstatus.cpp:380-381`) → `bRequestPlayback` → reading at creation (`Vessel.cpp:764-767`).
+  It cannot be switched on from the SDK. If the vessel in focus is in playback, the whole of
+  Orbiter goes into playback mode (`Orbiter.cpp:834-835`).
+- The mode blocks what OLC relies on: `DefSetStateEx` → `InitOrbiting` → `RPlace` →
+  `RPlace_individual` returns at once (`Vessel.cpp:889`, "ignore explicit state vector setting
+  during playback"); thruster levels (`Vessel.cpp:10548-10574`) and autopilot modes
+  (`:3698`, `:7693`) are ignored.
+
+What the code confirms for the forum request: in playback the core does skip
+`RigidBody::Update` (`Vessel.cpp:6869`, for a supervessel `SuperVessel.cpp:765`), surface
+contact (`:6923`, `:6934`, `:6952`) and collisions (`:7151`). The branch already exists; the
+request should be for **a separate flag** next to it (the post's example is
+`VESSEL::SetExternalState`) under which the core skips the dynamics but accepts the state from
+the plugin, not for reusing playback. The main benefit is not saving computation (small for a
+few vessels) but that the core stops fighting the plugin over collisions and surface contact.
 
 ## 11. Vessel collisions
 
