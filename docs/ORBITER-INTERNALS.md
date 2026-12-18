@@ -292,9 +292,10 @@ line numbers: the code is not in the branch yet):
     from being applied locally;
   - the joystick goes through SDL3 (`UserJoyInput`); check that `GetManualControlLevel` on the
     client still sees the stick.
-- **Compatibility:** Orbiter 2024 has no such API, so OLC supports both versions; passing
-  actions means a new protocol message (group name, action number, value) and a new protocol
-  version.
+- **Orbiter version:** OLC follows main, not the 2024 release ([ORBITER-VERSIONS.md](ORBITER-VERSIONS.md));
+  once the PR is merged the base moves at a sync, and there is no need to keep the old input for
+  2024. Passing actions means a new protocol message (group name, action number, value) and a
+  new protocol version.
 
 ### `oapiGetKeyState`
 
