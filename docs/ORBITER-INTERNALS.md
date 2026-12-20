@@ -522,6 +522,7 @@ get stuck on a random commit between releases. So the main project is checked re
 | 2026-12-18 | `1f4bde6e..1f4bde6e` | No new commits; no new tags or releases; #735: draft, updated 2026-12-16 | None | `1f4bde6e` |
 | 2026-12-19 | `1f4bde6e..1f4bde6e` | No new commits; no new tags or releases; #735: draft, updated 2026-12-18; it contains a prototype action API for add-ons (`oapiRegisterActionGroup`, `VESSEL::SubscribeActionGroup`) | None yet: the PR is not merged; once merged, review how add-on keys are forwarded (`INPUT`/`KEY`) | `1f4bde6e` |
 | 2026-12-20 | `1f4bde6e..1f4bde6e` | No new commits; no new tags or releases; #735: draft, updated 2026-12-19 | None | `1f4bde6e` |
+| 2026-12-21 | `1f4bde6e..1f4bde6e` | No new commits; no new tags or releases; #735: draft, updated 2026-12-20 | None | `1f4bde6e` |
 
 ## 14. The plugin outside the frame: pause, windows, threads
 
