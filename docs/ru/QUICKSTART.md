@@ -38,7 +38,7 @@
 ```bat
 git clone https://github.com/orbitersim/orbiter.git
 cd orbiter
-git checkout 1f4bde6e
+git checkout 263bf5d3
 cmake --preset windows-x64-release
 cmake --build --preset windows-x64-release
 ```

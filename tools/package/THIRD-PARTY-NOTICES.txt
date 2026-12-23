@@ -1,7 +1,7 @@
 Third-party notices for OrbiterLanCoop.dll
 
 The plugin links Orbitersdk.lib of Orbiter (https://github.com/orbitersim/orbiter, base commit
-1f4bde6e). That library contains code of Orbiter, Dear ImGui and ImPlot. Their licenses follow.
+263bf5d3). That library contains code of Orbiter, Dear ImGui and ImPlot. Their licenses follow.
 
 ==============================================================================
 Orbiter SDK

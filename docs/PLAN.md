@@ -476,7 +476,7 @@ itself. The Russian and English versions agree in meaning everywhere. Fixed:
   already works, the plugin is at stage 3.
 - `olc-netcheck` counts the share of RTT above 60 ms (wire) and 200 ms (Wi-Fi) instead of 100 and 200 ms.
 - Code comments: a wrong decision number, "stage 1/2" where the behaviour changed, `DOCK` over TCP,
-  `PONG` in the shared `seq` counter, the 30 ms delay, the `Vessel.cpp:909` line, the descriptions of the
+  `PONG` in the shared `seq` counter, the 30 ms delay, the `Vessel.cpp:914` line, the descriptions of the
   plugin file and the tests. The unused `ClientLink::stateRateHz` is removed; `RejectReason::OtherSystem`
   is marked as reserved.
 
@@ -639,9 +639,9 @@ seen in the observer's MFD; a new participant sees the mechanisms and frequencie
   focus, and their MFDs work with the imposed state: the MFDs themselves need not be sent (section 7
   of `ORBITER-INTERNALS.md`).
 - What MFDs change in the vessel itself, for example NAV receiver frequencies (`VESSEL::SetNavRecv`,
-  `VesselAPI.h:5343`), stays on the navigator's client and does not reach the host and the pilot.
+  `VesselAPI.h:5389`), stays on the navigator's client and does not reach the host and the pilot.
 - Clicks in the cockpit and on panels are callbacks of the vessel module (`clbkPanelMouseEvent`,
-  `clbkVCMouseEvent`, `VesselAPI.h:5960, 6042`); they work for the focus vessel with a loaded panel.
+  `clbkVCMouseEvent`, `VesselAPI.h:6006, 6088`); they work for the focus vessel with a loaded panel.
   Whether the host can apply them to a vessel not in focus is unknown — this is research 4.1.
 
 **How it will work:**

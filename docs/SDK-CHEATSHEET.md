@@ -5,7 +5,7 @@
 "What to call in order to…" — only the functions OLC needs. Why exactly so and what is inside — in
 [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md). Headers: `Orbitersdk/include/OrbiterAPI.h`
 (`oapi*` functions), `VesselAPI.h` (the `VESSEL` class), `ModuleAPI.h` (the `oapi::Module` class).
-The base commit is `1f4bde6e`. Everything was obtained by reading the code; behaviour is checked on the rigs as the stages go.
+The base commit is `263bf5d3`. Everything was obtained by reading the code; behaviour is checked on the rigs as the stages go.
 
 ## 1. Plugin life cycle
 
@@ -61,7 +61,7 @@ the host repeats them itself. `dt` is `oapiGetSimStep()`.
 RCS mode: `GetAttitudeMode`, `SetAttitudeMode` (0 — off, 1 — rotation, 2 — translation).
 Aerodynamic control mode: `GetADCtrlMode`, `SetADCtrlMode`.
 
-Smooth throttle (like `Vessel::IncMainRetroLevel`, `Vessel.cpp:2101`), `d = ±0.2 * dt`:
+Smooth throttle (like `Vessel::IncMainRetroLevel`, `Vessel.cpp:2106`), `d = ±0.2 * dt`:
 
 - `d > 0`: if retro > 0 — decrease retro by `d` (not below 0) and main = 0;
   otherwise main = min(main + `d`, 1);
@@ -88,7 +88,7 @@ vessel (`ORBITER-INTERNALS.md`, section 23); OLC does not do it yet, not checked
 | Task | Call | Catch |
 |---|---|---|
 | Time, step | `oapiGetSimTime`, `oapiGetSimStep`, `oapiGetSimMJD` | `oapiGetSimTime` is the start of the current step |
-| Warp | `oapiGetTimeAcceleration`, `oapiSetTimeAcceleration` | Through the SDK it changes at once (transition delay 0); a smooth transition exists only inside the core. With collisions on, the core itself drops the acceleration to x1 while vessels are close (`Vessel.cpp:6227`) |
+| Warp | `oapiGetTimeAcceleration`, `oapiSetTimeAcceleration` | Through the SDK it changes at once (transition delay 0); a smooth transition exists only inside the core. With collisions on, the core itself drops the acceleration to x1 while vessels are close (`Vessel.cpp:6567`) |
 | Pause | `oapiGetPause`, `oapiSetPause` | Applied at the start of the next frame |
 | A large time difference | `oapiSetSimMJD (mjd, pmode)` | A heavy operation, only for large differences |
 
