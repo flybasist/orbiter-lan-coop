@@ -265,12 +265,12 @@ Important details:
 - A plugin's own DirectInput polling will most likely not get the device while the core's joystick
   is on (exclusive mode). Not checked.
 
-### If PR #735 is merged (draft, checked 2026-12-22)
+### If PR #735 is merged (draft, checked 2026-12-24)
 
 PR orbitersim/orbiter#735 (TheGondos, "[Prototype] Support for multiple input controllers")
 changes input: DirectInput → SDL3, a graph of "action" nodes with a setup wizard, an action API
-for add-ons. It is still a draft, so OLC changes nothing. Reading of the diff as of 2026-12-22, commit
-`dcc927cd` (no line numbers: the code is not in the branch yet); the design is described in the PR's
+for add-ons. It is still a draft, so OLC changes nothing. Reading of the diff as of 2026-12-24, commit
+`92af2540` (no line numbers: the code is not in the branch yet); the design is described in the PR's
 `Src/Orbiter/Input/Readme.md`:
 
 - **The graph and the actions are for controllers only.** The keyboard is still handled by
@@ -289,8 +289,10 @@ for add-ons. It is still a draft, so OLC changes nothing. Reading of the diff as
   overwrites, and the host never learns of it. This is a small addition to the PR's design, a
   candidate for a request to its author (the owner decides).
 - **What breaks or changes in OLC:**
-  - the result of `clbkProcessKeyboardBuffered` is ignored (`Orbiter::BroadcastBufferedKeyboardEvent`):
-    a plugin can no longer swallow a single press, so Ctrl+Alt+U and Ctrl+Alt+S reach the core too;
+  - single presses do not change: a plugin can still swallow a key through
+    `clbkProcessKeyboardBuffered` (`Orbiter::BroadcastBufferedKeyboardEvent` is the same as in main).
+    In `dcc927cd` the callback's result was ignored; the author restored the old behaviour in
+    `779b37c0`;
   - `clbkProcessKeyboardImmediate` and the shared `simkstate` stay: OLC intercepts held keys as
     before;
   - controller buttons act directly on the vessel in focus (`g_focusobj`: thrust, autopilot and
