@@ -534,6 +534,7 @@ get stuck on a random commit between releases. So the main project is checked re
 | 2026-12-22 | `1f4bde6e..1f4bde6e` | No new commits; no new tags or releases; #735: draft, updated 2026-12-21 | None | `1f4bde6e` |
 | 2026-12-23 | `1f4bde6e..1f4bde6e` | No new commits; no new tags or releases; #735: draft, updated 2026-12-22 | None | `1f4bde6e` |
 | 2026-12-24 | `1f4bde6e..263bf5d3` | 2 commits: `[CORE/OVP] Fix #737 and add more debug visuals for colliders (#743)` — `Vessel.cpp` (~1000 lines: collision hull split into slices, clear zones near docking ports, `ResetDockApproachMask` called from `Psys.cpp FinaliseUpdate`), `Vessel.h`, `VesselAPI.h` (5 new collider debug functions: `GetCollisionClearZoneHullIndices`, `GetDockingCollisionDebug`, etc.), D3D9Client; `fix non-zero SSB position and velocity (#770)` — `spice.cpp`, ephemeris; no new tags or releases; #735: draft, updated 2026-12-23 | Map affected: line references into `Vessel.cpp`, `VesselAPI.h`, `Psys.cpp` recomputed (97 references verified by line text). Vessel state, input, time and protocol untouched; the new SDK functions are collision debugging only, not used by OLC | `263bf5d3` |
+| 2026-12-25 | `263bf5d3..263bf5d3` | No new commits; no new tags or releases; #735: draft, updated 2026-12-24 | None | `263bf5d3` |
 
 ## 14. The plugin outside the frame: pause, windows, threads
 
