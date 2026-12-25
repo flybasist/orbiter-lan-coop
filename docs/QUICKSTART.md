@@ -38,7 +38,7 @@ Option B — by hand, from the "x64 Native Tools Command Prompt for VS"
 ```bat
 git clone https://github.com/orbitersim/orbiter.git
 cd orbiter
-git checkout 263bf5d3
+git checkout bd82a723
 cmake --preset windows-x64-release
 cmake --build --preset windows-x64-release
 ```
