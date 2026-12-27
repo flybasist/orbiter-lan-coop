@@ -537,6 +537,7 @@ get stuck on a random commit between releases. So the main project is checked re
 | 2026-12-25 | `263bf5d3..263bf5d3` | No new commits; no new tags or releases; #735: draft, updated 2026-12-24 | None | `263bf5d3` |
 | 2026-12-26 | `263bf5d3..bd82a723` | 5 commits (branch colliders-2): `[CORE/OVP] Fix docking clearzones, better collider visualization and telemetry`, `[OVP/D3D9] Add visual toggle to Launchpad`, `[CORE] Fix missing colliders for filename-loaded vessel meshes`, `[CORE] Apply colliders to filename-loaded vessels` — `Vessel.cpp` (+45/−20: collision mesh cache in `meshlist`, `GetColliderMesh`, `UpdateDockClearZones`), `Vessel.h`, D3D9Client; no new tags or releases; #735: draft, updated 2026-12-24 | The map is affected only by line shifts: `Vessel.cpp` references after line 3354 recalculated (+2…+22). SDK and protocol untouched | `bd82a723` |
 | 2026-12-27 | `bd82a723..bd82a723` | No new commits; no new tags or releases; #735: draft, updated 2026-12-24 | None | `bd82a723` |
+| 2026-12-28 | `bd82a723..bd82a723` | No new commits; no new tags or releases; #735: draft, updated 2026-12-24 | None | `bd82a723` |
 
 ## 14. The plugin outside the frame: pause, windows, threads
 

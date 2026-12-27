@@ -533,6 +533,7 @@ Orbiter развивается, и OLC должен идти за ним к сл
 | 2026-12-25 | `263bf5d3..263bf5d3` | Новых коммитов нет; новых тегов и релизов нет; #735: черновик, обновлён 2026-12-24 | Нет | `263bf5d3` |
 | 2026-12-26 | `263bf5d3..bd82a723` | 5 коммитов (ветка colliders-2): `[CORE/OVP] Fix docking clearzones, better collider visualization and telemetry`, `[OVP/D3D9] Add visual toggle to Launchpad`, `[CORE] Fix missing colliders for filename-loaded vessel meshes`, `[CORE] Apply colliders to filename-loaded vessels` — `Vessel.cpp` (+45/−20: кэш оболочки столкновений в `meshlist`, `GetColliderMesh`, `UpdateDockClearZones`), `Vessel.h`, D3D9Client; новых тегов и релизов нет; #735: черновик, обновлён 2026-12-24 | Затронута карта только сдвигом строк: ссылки на `Vessel.cpp` после строки 3354 пересчитаны (+2…+22). SDK и протокол не затронуты | `bd82a723` |
 | 2026-12-27 | `bd82a723..bd82a723` | Новых коммитов нет; новых тегов и релизов нет; #735: черновик, обновлён 2026-12-24 | Нет | `bd82a723` |
+| 2026-12-28 | `bd82a723..bd82a723` | Новых коммитов нет; новых тегов и релизов нет; #735: черновик, обновлён 2026-12-24 | Нет | `bd82a723` |
 
 ## 14. Плагин вне кадра: пауза, окна, потоки
 
