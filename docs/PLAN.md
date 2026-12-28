@@ -70,7 +70,7 @@ the code builds, the tests pass, the documentation is updated. Statuses: `waitin
 | V1 | Network core skeleton: a folder and CMake for a library independent of Orbiter, simple CTest tests without third-party libraries | Build and `ctest` in `orbiter-lan-coop.out`; a "Code" section in `ARCHITECTURE.md` | done |
 | V2 | Serialization of protocol fields (little-endian, `u8`…`f64`, `str`) with bounds checks | Code and tests | done |
 | V3 | Messages from [PROTOCOL.md](PROTOCOL.md): packing, parsing, header and length checks. Done: headers (`core/header.h`), type numbers and all TCP and UDP messages (`core/messages.h`) | Code and tests, including broken packets | done |
-| I1 | Plugin life outside the frame: which callbacks are called while paused, for an inactive and minimized window, in Launchpad; how a network thread safely passes commands to Orbiter's main thread (known: `clbkPreStep` is not called while paused, keyboard callbacks — only for the active window, `Orbiter.cpp:1084`) | A section in `ORBITER-INTERNALS.md`, a decision on the threading scheme in `ARCHITECTURE.md` (a fork — a question to the owner) | done |
+| I1 | Plugin life outside the frame: which callbacks are called while paused, for an inactive and minimized window, in Launchpad; how a network thread safely passes commands to Orbiter's main thread (known: `clbkPreStep` is not called while paused, keyboard callbacks — only for the active window, `Orbiter.cpp:1103`) | A section in `ORBITER-INTERNALS.md`, a decision on the threading scheme in `ARCHITECTURE.md` (a fork — a question to the owner) | done |
 | I2 | Two Orbiter instances on one machine: protection against a second copy, shared files (`Orbiter.cfg`, `Orbiter.log`, the "Current state" scenario), what is needed to run from different folders | A section in `ORBITER-INTERNALS.md`, the procedure for stage 0 in `PLAN.md` | done |
 | V4 | State interpolation buffer based on D2: Hermite over position and velocity, a 100 ms delay at 30 Hz ([SMOOTHING.md](SMOOTHING.md)) | Code and tests | done |
 | V5 | Vessel and ownership table: `net_id` ↔ name, owner, player limit | Code and tests | done |
@@ -322,7 +322,7 @@ reaches a vessel on the host"; [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md), sec
 | 3.32 | The client's plugin version in the host log: the line about a joining player gets `plugin <version>` from `HELLO` — after a lesson the log shows who had a different package (the owner's decision of 2026-11-23) | Mac, CI | A test of the log line | done (2026-11-23): `HostLink` writes `joined as client N (own scenario, plugin 0.1)`; the `test_link` tests check the line; core without warnings, 14 of 14 tests |
 | 3.33 | Investigate and fix: in short rig runs (`-T 30`) the host logs "client left (connection lost)" instead of "client session ended". Hypothesis from the code: in `ClientLink::stop` the client sends `BYE` and closes the socket at once without reading the host's incoming TCP messages; Windows sends RST when a socket with unread data is closed, and the host loses `BYE`. The harm is only the host log text (the pilot's vessel is held for 60 s in both cases). Fix: before `BYE` read and drop the incoming data, then close | Rig | On the rig 5 short runs before and after: before — "connection lost" reproduces, after — "client session ended"; core tests pass | done (2026-11-23): `ClientLink::stop` reads and drops the incoming data after `BYE`, then closes the socket. The mechanism is confirmed by the test `testClientStopWithUnreadData` (the host sends a message, the client does not read it and leaves): on Windows (MSVC x64, .163) without the fix the test failed — the host logged "connection lost"; with the fix `test-link` passed 5 times out of 5, all 14 tests pass. On the rig (.163 host, .162 client, `-T 30`) without the fix 11 short Orbiter runs (5 "Spawn host", 1 "Orbit host", 5 with a scenario where `LANDED` repeats every 2 s) — "connection lost" did not happen this time: the loss depends on whether unread data is left at the moment of exit; with the fix 5 runs of 5 ended with "client session ended". The fixed plugin is installed on .162 and .163. Started by the scheduled run (Sonnet subagent), finished by the main session |
 | 3.34 | Pin the base commit to the Orbiter 2026 release tag (decision 62): CI, documents, the check procedure — section 13 of `ORBITER-INTERNALS.md` | Mac, CI | CI is green on the tag's commit; the check only watches `main` and reports, it does not move the base | stop: waits for the Orbiter 2026 release |
-| 3.35 | Repeat the rig checks on the release base. First — a docked bundle on the client while paused: in `84a4c7d8` (#738) the core stores vessel states in a new way, and by the code the other vessels of a bundle are updated only at the next step | Rigs | The bundle does not come apart while paused; docking, landing, pause, warp, input and client exit work as on the previous base | stop: waits for the Orbiter 2026 release |
+| 3.35 | Repeat the rig checks on the release base. First — a docked bundle on the client, moving and paused: in `84a4c7d8` (#738) the core stores vessel states in a new way; by the code everything should work as before | Rigs | The bundle does not come apart; docking, landing, pause, warp, input and client exit work as on the previous base | stop: waits for the Orbiter 2026 release |
 | 3.36 | Check the official release archive: x64, D3D9Client, SPICE kernels, loading of our plugin | Rigs | An answer whether the testers install the official Orbiter or our build; `PACKAGE.md` updated | stop: waits for the Orbiter 2026 release |
 | 3.37 | Update the test procedure, the pilot guide, the installation and the PDFs; build the round 2 package in a separate folder (the round 1 package stays as it is) | Mac, rigs | An installation from scratch by the documents works on a clean rig | stop: waits for the Orbiter 2026 release |
 | 3.38 | Check OLC on a real computer with Windows 10 or 11 and a graphics card (one built into the processor is enough) on the available build: on the Orbiter 2026 release, and before it on the base commit, after a run on the rigs. After the release repeat it briefly on the round 2 package. It does not delay the handover to the club | The owner's computer | Installation, graphics and docking by the procedure work | stop: the owner is needed — a Windows computer |
@@ -389,7 +389,7 @@ from Windows 10 x64; Windows 11 ARM — a host without graphics and a client wit
 (as in 3.8). Each time Orbiter exited by itself, `-T` plus 4–9 s after the process start. From the
 session start to the exit the wall clock showed 1.0–1.2 s more than `-T` (with `-T` of 20, 80 and 90 s),
 the same on x64 and ARM: Orbiter's system time falls behind in the first frames after loading and does
-not fall further behind later. Capping the frame step at 0.1 s (`Orbiter.cpp:1795`) matters only for
+not fall further behind later. Capping the frame step at 0.1 s (`Orbiter.cpp:1818`) matters only for
 frames longer than 0.1 s, and a host without graphics runs thousands of frames per second. The likely
 cause of the log "stopping" is the `run-orbiter.ps1` timeout: it counts from the start of the copies,
 and with `-T` greater than the timeout minus the loading time it stops the process before its limit,
@@ -513,7 +513,7 @@ itself. The Russian and English versions agree in meaning everywhere. Fixed:
   already works, the plugin is at stage 3.
 - `olc-netcheck` counts the share of RTT above 60 ms (wire) and 200 ms (Wi-Fi) instead of 100 and 200 ms.
 - Code comments: a wrong decision number, "stage 1/2" where the behaviour changed, `DOCK` over TCP,
-  `PONG` in the shared `seq` counter, the 30 ms delay, the `Vessel.cpp:914` line, the descriptions of the
+  `PONG` in the shared `seq` counter, the 30 ms delay, the `Vessel.cpp:924` line, the descriptions of the
   plugin file and the tests. The unused `ClientLink::stateRateHz` is removed; `RejectReason::OtherSystem`
   is marked as reserved.
 
@@ -621,7 +621,7 @@ a free vessel takes it.
 5. Saving: on the FD's key and automatically every few minutes the host saves the world
    (`oapiSaveScenario`) to `Scenarios\OLC\Saves\`; a new lesson can start from a save.
 6. Debriefing: Orbiter's flight recorder is switched on only by a key or a dialog
-   (`Orbiter::ToggleRecorder`, `Orbiter.cpp:1574`), the SDK has no function for it. How to record a
+   (`Orbiter::ToggleRecorder`, `Orbiter.cpp:1597`), the SDK has no function for it. How to record a
    flight on a server without graphics is research 5.6: write files in the recorder format
    ourselves (then the debriefing is the standard playback) or an OLC log of our own.
 

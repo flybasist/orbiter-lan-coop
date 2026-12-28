@@ -5,7 +5,7 @@
 "What to call in order to…" — only the functions OLC needs. Why exactly so and what is inside — in
 [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md). Headers: `Orbitersdk/include/OrbiterAPI.h`
 (`oapi*` functions), `VesselAPI.h` (the `VESSEL` class), `ModuleAPI.h` (the `oapi::Module` class).
-The base commit is `bd82a723`. Everything was obtained by reading the code; behaviour is checked on the rigs as the stages go.
+The base commit is `cc986191`. Everything was obtained by reading the code; behaviour is checked on the rigs as the stages go.
 
 ## 1. Plugin life cycle
 
@@ -28,7 +28,7 @@ The base commit is `bd82a723`. Everything was obtained by reading the code; beha
 | Find a vessel by name | `oapiGetVesselByName` | Case-insensitive, the first one found; the core does not check name uniqueness |
 | Name and class | `VESSEL::GetName`, `VESSEL::GetClassName` | The class may contain a subfolder |
 | Capture a state (host) | `VESSEL::GetStatusEx` with `VESSELSTATUS2`, `version = 2` | In `clbkPreStep`; the state time is `oapiGetSimTime`. Lists with `VS_*LIST` flags are freed by the caller |
-| Impose flight (client) | `VESSEL::DefSetStateEx`, `status = 0` | **Only in `clbkPreStep`:** in `clbkPostStep` the attitude and rotation are lost. Do not put it below the terrain — it lifts it itself |
+| Impose flight (client) | `VESSEL::DefSetStateEx`, `status = 0` | **Only in `clbkPreStep`:** in `clbkPostStep` the core's step is not finished, the position will be off. Do not put it below the terrain — it lifts it itself |
 | Impose "landed" | `DefSetStateEx`, `status = 1`, `surf_lng/lat/hdg` | Once on landing, not every frame. Not inside `clbkPostStep` |
 | Attitude / rotation only | `SetGlobalOrientation`, `SetRotationMatrix`, `SetAngularVel` | Light, take the superstructure into account; only in `clbkPreStep` |
 | Position or velocity separately | — | Not in the SDK: only `DefSetStateEx` |
@@ -61,7 +61,7 @@ the host repeats them itself. `dt` is `oapiGetSimStep()`.
 RCS mode: `GetAttitudeMode`, `SetAttitudeMode` (0 — off, 1 — rotation, 2 — translation).
 Aerodynamic control mode: `GetADCtrlMode`, `SetADCtrlMode`.
 
-Smooth throttle (like `Vessel::IncMainRetroLevel`, `Vessel.cpp:2106`), `d = ±0.2 * dt`:
+Smooth throttle (like `Vessel::IncMainRetroLevel`, `Vessel.cpp:2118`), `d = ±0.2 * dt`:
 
 - `d > 0`: if retro > 0 — decrease retro by `d` (not below 0) and main = 0;
   otherwise main = min(main + `d`, 1);
@@ -69,7 +69,7 @@ Smooth throttle (like `Vessel::IncMainRetroLevel`, `Vessel.cpp:2106`), `d = ±0.
   otherwise retro = min(retro + `|d|`, 1).
 
 The core delivers held keys to `clbkConsumeDirectKey` only for the vessel in focus
-(`Orbiter.cpp:2231`). But the `VESSEL2` callbacks are public, and a plugin can call it itself for another
+(`Orbiter.cpp:2254`). But the `VESSEL2` callbacks are public, and a plugin can call it itself for another
 vessel (`ORBITER-INTERNALS.md`, section 23); OLC does not do it yet, not checked on a rig.
 
 ### Intercepting input on the client
@@ -88,7 +88,7 @@ vessel (`ORBITER-INTERNALS.md`, section 23); OLC does not do it yet, not checked
 | Task | Call | Catch |
 |---|---|---|
 | Time, step | `oapiGetSimTime`, `oapiGetSimStep`, `oapiGetSimMJD` | `oapiGetSimTime` is the start of the current step |
-| Warp | `oapiGetTimeAcceleration`, `oapiSetTimeAcceleration` | Through the SDK it changes at once (transition delay 0); a smooth transition exists only inside the core. With collisions on, the core itself drops the acceleration to x1 while vessels are close (`Vessel.cpp:6586`) |
+| Warp | `oapiGetTimeAcceleration`, `oapiSetTimeAcceleration` | Through the SDK it changes at once (transition delay 0); a smooth transition exists only inside the core. With collisions on, the core itself drops the acceleration to x1 while vessels are close (`Vessel.cpp:6576`) |
 | Pause | `oapiGetPause`, `oapiSetPause` | Applied at the start of the next frame |
 | A large time difference | `oapiSetSimMJD (mjd, pmode)` | A heavy operation, only for large differences |
 

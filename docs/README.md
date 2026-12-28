@@ -70,8 +70,8 @@ The Orbiter source code is not part of this repository. A separate clone of
 2. **The Orbiter clone is read-only.** Nothing is changed in it and nothing is built "for us".
    The only allowed action is updating from GitHub (`git pull --ff-only`) during an upstream
    check. The core map and all conclusions about it live here, in `docs/ORBITER-INTERNALS.md`.
-3. **The Orbiter base commit is the last checked commit of `main`:** currently `bd82a723`
-   (2026-12-25). All references to core code in the documentation are for it. The base commit
+3. **The Orbiter base commit is the last checked commit of `main`:** currently `cc986191`
+   (2026-12-27). All references to core code in the documentation are for it. The base commit
    moves forward after every upstream check (the "Check against Orbiter" section in
    `docs/ORBITER-INTERNALS.md`), so that OLC does not get stuck between releases.
 4. **Only the host computes physics.** The client makes no decisions about vessel motion: it

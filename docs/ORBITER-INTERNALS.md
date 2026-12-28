@@ -4,8 +4,8 @@
 
 This describes only what OLC relies on. It is not a full description of Orbiter.
 
-- **Base commit:** `bd82a723d565ed2a5d803f77f6f93b0b2c30606f` (main, 2026-12-26).
-  All references like `Src/Orbiter/Orbiter.cpp:1113` are paths and lines in this commit.
+- **Base commit:** `cc9861910438347f57f55f2840b1043089d3b26f` (main, 2026-12-27).
+  All references like `Src/Orbiter/Orbiter.cpp:1132` are paths and lines in this commit.
 - **Where to read:** a clone of `orbitersim/orbiter` (the owner's is `~/Documents/github/orbiter`).
   The clone is read-only: nothing is changed in it, it is only updated from GitHub.
 - **When the base commit changes**, the lines are checked again and this file is updated
@@ -38,67 +38,71 @@ The core is built on global variables. Important for the plugin:
 
 ## 3. The simulation frame
 
-`Orbiter::SingleFrame` — `Src/Orbiter/Orbiter.cpp:1113`:
+`Orbiter::SingleFrame` — `Src/Orbiter/Orbiter.cpp:1132`:
 
-1. `BeginTimeStep` (`Orbiter.cpp:1764`): handle a pause request, compute the step.
-   `td.BeginStep` (`:1798`) computes the new time `SimT1 = SimT0 + SimDT`.
-2. `UpdateWorld` (`Orbiter.cpp:1971`):
-   1. `ModulePreStep` (`:1974`, implementation `:1941`) — `clbkPreStep` of vessels, then of plugins.
+1. `BeginTimeStep` (`Orbiter.cpp:1787`): handle a pause request, compute the step.
+   `td.BeginStep` (`:1821`) computes the new time `SimT1 = SimT0 + SimDT`.
+2. `UpdateWorld` (`Orbiter.cpp:1994`):
+   1. `ModulePreStep` (`:1997`, implementation `:1964`) — `clbkPreStep` of vessels, then of plugins.
       `g_bStateUpdate = false`;
    2. `g_bStateUpdate = true`; during recording playback — `FRecorder_Play`;
-   3. `PlanetarySystem::Update` (`Src/Orbiter/Psys.cpp:815`) — bodies, forces, vessels;
-   4. `ModulePostStep` (`:1985`, implementation `:1956`) — `clbkPostStep` of vessels, then of plugins.
+   3. `PlanetarySystem::Update` (`Src/Orbiter/Psys.cpp:822`) — bodies, forces, vessels;
+   4. `ModulePostStep` (`:2008`, implementation `:1979`) — `clbkPostStep` of vessels, then of plugins.
       **Still inside the update phase**;
    5. `g_bStateUpdate = false`, `KillVessels` — deleting vessels marked for deletion.
-3. `EndTimeStep` (`Orbiter.cpp:1806`): `FinaliseUpdate` (`Psys.cpp:827`) — swapping the state
+3. `EndTimeStep` (`Orbiter.cpp:1829`): `FinaliseUpdate` (`Psys.cpp:838`) — swapping the state
    buffers, touchdown and landing checks, vessel collisions, auto-docking, flight recording.
-   `td.EndStep` (`:1814`) — `SimT0 = SimT1`.
-4. `UserInput` (`Orbiter.cpp:2005`) — keyboard, mouse, joystick (section 7).
+   `td.EndStep` (`:1837`) — `SimT0 = SimT1`.
+4. `UserInput` (`Orbiter.cpp:2028`) — keyboard, mouse, joystick (section 7).
 5. Rendering.
 
 Input is processed **after** the physics, so it affects the next frame.
 
 ### Two state buffers — the main rule for OLC
 
-Every body has two state buffers `s0` and `s1` (`Src/Orbiter/Body.cpp:36-38`):
+Every body has two state buffers (`Src/Orbiter/Body.cpp:35-40`), this way since commit `84a4c7d8`
+(#738, 2026-12-27):
 
-- **Outside the update phase** (including in `clbkPreStep`) `s0` and `s1` are one and the same buffer.
-- **Inside the phase** (`BeginStateUpdate`, `Body.cpp:163`) `s0` is the old state,
-  `s1` is the new one being computed.
-- **At the end of the frame** `EndStateUpdate` (`Body.cpp:169`) makes `s1` the current one,
-  and the old `s0` is thrown away.
+- **`S0`** is the published state at moment `SimT0`. Read-only.
+- **`S1`** is the working state, during a step — at moment `SimT1`. All setters write here.
+- **At the end of the frame** `EndStateUpdate` (`Body.cpp:125`) copies `S1` into `S0`.
+- **Outside the update phase** (including in `clbkPreStep`) `S1` is published by `SyncStateVectors`
+  (`Body.cpp:136`); inside the phase it does nothing.
 
 Consequences confirmed by reading the code:
 
-- `InitOrbiting` writes attitude and rotation into `s0` (`Vessel.cpp:3680-3685`), and position and
-  velocity into `s1` (`Body::RPlace`, `Body.cpp:92-98`). **If `DefSetStateEx` is called in
-  `clbkPostStep`, the position is kept, but attitude and rotation are lost.**
-  `SetGlobalOrientation`, `SetRotationMatrix`, `SetAngularVel` write only into `s0`, so
-  in `clbkPostStep` they have no effect at all.
-- `GetStatusEx` and `GPos()` read `s0` (`Body.h:57`, `Vesselstatus.cpp:667`), and
+- `InitOrbiting` writes into `S1` both attitude with rotation (`Vessel.cpp:3639-3644`) and position
+  with velocity (`Body::RPlace`, `Body.cpp:91-95`), then publishes them. Before `84a4c7d8` an attitude
+  imposed in `clbkPostStep` was lost; now it is not.
+- Imposing a state in `clbkPostStep` is still wrong: the update phase is still on, the position is
+  added to the planet position from `S0`, that is, at the start of the step, and for an assembly
+  (`SuperVessel::RPlace`, `SuperVessel.cpp:293`) and a landing a debug check forbids it.
+- `SetAngularVel` of a single vessel writes into `S1` and does not publish: `S0` is updated at the end
+  of the step.
+- `GetStatusEx` and `GPos()` read `S0` (`Body.h:67`, `Vesselstatus.cpp:667`), and
   `oapiGetSimTime` returns `td.SimT0` (`OrbiterAPI.cpp:984`). In both callbacks they
   agree: this is the state at moment `SimT0`, that is, at the start of the current step.
 - `InitLanded` is explicitly forbidden inside the update phase (`dCHECK(!g_bStateUpdate)`,
-  `Vessel.cpp:3520`).
+  `Vessel.cpp:3532`).
 
 **Conclusion: both capturing the state on the host and imposing it on the client must happen in `clbkPreStep`.**
 Check at stage 1.
 
 ## 4. Time
 
-- The step comes from the real clock (`std::chrono::steady_clock`) — `Orbiter.cpp:1764`.
+- The step comes from the real clock (`std::chrono::steady_clock`) — `Orbiter.cpp:1787`.
   The first three frames after loading are a fixed 10 ms, the step is capped at 0.1 s.
   So two computers never compute the same way: deterministic lockstep is impossible.
 - `oapiGetSysTime` is the sum of these steps (`td.SysT0`, `OrbiterAPI.cpp:994`), so a frame longer
   than 0.1 s counts as 0.1 s there; latency measurements need the real clock.
-- Warp — `Orbiter::SetWarpFactor` (`Orbiter.cpp:1387`) → `TimeData::SetWarp`
+- Warp — `Orbiter::SetWarpFactor` (`Orbiter.cpp:1406`) → `TimeData::SetWarp`
   (`TimeData.h:31`). A smooth transition (`TWarpDelay`, `TimeData.cpp:55-63`) happens only with
   a non-zero delay; `oapiSetTimeAcceleration` passes a delay of 0 (`OrbiterAPI.cpp:1034-1037`),
   that is, it changes the warp at once (checked on a test rig on 2026-11-17).
-- Pause — `Orbiter::Pause` (`Orbiter.cpp:1213`): the request is applied at the start of the next frame.
-  While paused, `clbkPreStep` and `clbkPostStep` are not called (`Orbiter.cpp:1974, 1985`).
-- A time jump — `Orbiter::Timejump` (`Orbiter.cpp:1844`), for vessels —
-  `PlanetarySystem::Timejump` (`Psys.cpp:836`).
+- Pause — `Orbiter::Pause` (`Orbiter.cpp:1232`): the request is applied at the start of the next frame.
+  While paused, `clbkPreStep` and `clbkPostStep` are not called (`Orbiter.cpp:1997, 2008`).
+- A time jump — `Orbiter::Timejump` (`Orbiter.cpp:1867`), for vessels —
+  `PlanetarySystem::Timejump` (`Psys.cpp:848`).
 
 SDK functions (`Orbitersdk/include/OrbiterAPI.h`):
 
@@ -121,7 +125,7 @@ for a landed vessel — longitude, latitude, heading, base and pad. With the fla
 
 ### Writing: `DefSetStateEx`
 
-`VESSEL::DefSetStateEx` (`Vessel.cpp:10163`) → `Vessel::SetStateEx` (`:8556`) →
+`VESSEL::DefSetStateEx` (`Vessel.cpp:10144`) → `Vessel::SetStateEx` (`:8534`) →
 `Vessel::SetState2` (`Vesselstatus.cpp:510`).
 
 Always, on every call:
@@ -130,18 +134,18 @@ Always, on every call:
   (the link to a base and pad, `:518-520`) are reset, the orbital elements are recomputed (`:539`);
 - at the end, if collisions are on and the position changed, `MarkCollisionOverlapDirty`
   (`:601-602`): the hull overlap check with other vessels is postponed. It is done by
-  `FlushPendingCollisionOverlapStates` (`Vessel.cpp:6193-6219`) at the start of the collision
-  check in `Vessel::PostUpdate` (`Vessel.cpp:7517`), once per step for all
+  `FlushPendingCollisionOverlapStates` (`Vessel.cpp:6174-6200`) at the start of the collision
+  check in `Vessel::PostUpdate` (`Vessel.cpp:7490`), once per step for all
   marked vessels. Overlapping pairs are temporarily excluded from collisions. Before
   commit `b0c518ab` the check ran at once on every call — now frequent `DefSetStateEx`
   calls on the client do not cost a full iteration over vessels.
 
-For status 0 (flying) — `InitOrbiting` (`Vessel.cpp:3657-3690`):
+For status 0 (flying) — `InitOrbiting` (`Vessel.cpp:3613-3648`):
 
 - if the point is below the terrain, the vessel is **lifted to the surface** (a terrain elevation query,
-  `:3660-3668`);
-- attitude and rotation go into `s0` (section 3);
-- `RPlace` → `RPlace_individual` (`Vessel.cpp:889`): the "flying" status, clearing surface
+  `:3616-3624`);
+- attitude and rotation go into `S1`, everything is published at the end (section 3);
+- `RPlace` → `RPlace_individual` (`Vessel.cpp:899`): the "flying" status, clearing surface
   contact, recomputing gravity, `UpdateAttachments`, `UpdateProxies` (iterating over all bodies,
   bases and vessels), `UpdateSurfParams`. For a docked vessel `RPlace` goes to the
   superstructure (section 9).
@@ -156,7 +160,7 @@ it is most likely acceptable; vessels standing close (docking, formation) are mo
 ### What happens to a vessel between two calls
 
 The vessel is not "frozen": the core integrates it one step from the imposed state
-(gravity, thrust, aerodynamics, ground contact) — `Vessel::Update` (`Vessel.cpp:7220`),
+(gravity, thrust, aerodynamics, ground contact) — `Vessel::Update` (`Vessel.cpp:7203`),
 `RigidBody::Update` (`Rigidbody.cpp:182`). The integrator keeps no step history, so
 the imposed state does not conflict with it. The next call overwrites the result.
 
@@ -173,9 +177,9 @@ What may argue with the imposed state:
 
 | SDK function | Line in `VesselAPI.h` | What it does |
 |---|---|---|
-| `SetGlobalOrientation` | 802 | Attitude in `s0`, takes the superstructure into account. Without `InitOrbiting` |
+| `SetGlobalOrientation` | 802 | Attitude, takes the superstructure into account. Without `InitOrbiting` |
 | `SetRotationMatrix` | 4238 | The same, with a matrix |
-| `SetAngularVel` | 764 | Only `s0->omega` |
+| `SetAngularVel` | 764 | Only the angular velocity, takes the superstructure into account |
 
 Position and velocity cannot be set separately: the SDK has no public `SetGlobalPos`/`SetRelVel`,
 only `DefSetStateEx`. `ShiftCentreOfMass` and `ShiftCG` are not state setters but a shift
@@ -185,13 +189,13 @@ of the centre of mass.
 
 - The status in the core is `fstatus`: `FLIGHTSTATUS_FREEFLIGHT` or `FLIGHTSTATUS_LANDED`.
 - `SetState2` with status 1 (`Vesselstatus.cpp:573-593`) → `InitLanded`
-  (`Vessel.cpp:3518-3605`). It puts the vessel at a point by longitude, latitude and heading and computes
+  (`Vessel.cpp:3530-3611`). It puts the vessel at a point by longitude, latitude and heading and computes
   the equilibrium position on the legs. If a base is given, it occupies a pad (`OccupyPad`) and
   tells the base about the touchdown.
 - A landed vessel is not integrated: every frame the core puts it at the same point on
-  the rotating planet (`Vessel.cpp:7246-7273`). It "lifts off" only from forces — thrust,
+  the rotating planet (`Vessel.cpp:7226-7252`). It "lifts off" only from forces — thrust,
   a collision (`bForceActive`).
-- **Auto-landing** (`CheckLanded`, `Vesselbase.cpp:244-300`): a vessel that touches the
+- **Auto-landing** (`CheckLanded`, `Vesselbase.cpp:253-310`): a vessel that touches the
   surface, without thrust and almost motionless for 5 s, is switched by the core itself to the "landed" status.
   This will also trigger on the client for a vessel on which a motionless state is imposed.
 - The core has no crashes or destruction: only dynamic ground contact (by default
@@ -208,43 +212,43 @@ For OLC:
 
 ### Processing order
 
-`Orbiter::UserInput` (`Orbiter.cpp:2005`):
+`Orbiter::UserInput` (`Orbiter.cpp:2028`):
 
-1. Clear `simkstate` and the `ctrlKeyboard`, `ctrlJoystick` arrays (`:2014-2015`).
-2. Read the DirectInput keyboard into `simkstate` (`:2039`).
-3. `clbkProcessKeyboardImmediate` of all plugins (`BroadcastImmediateKeyboardEvent`, `:2040`, implementation `:2505`).
+1. Clear `simkstate` and the `ctrlKeyboard`, `ctrlJoystick` arrays (`:2037-2038`).
+2. Read the DirectInput keyboard into `simkstate` (`:2062`).
+3. `clbkProcessKeyboardImmediate` of all plugins (`BroadcastImmediateKeyboardEvent`, `:2063`, implementation `:2528`).
    `simkstate` itself is passed, not a copy. If at least one returned `true`, standard processing
-   of held keys is skipped **for the whole frame** (`:2040-2044`).
-4. Single presses: `clbkProcessKeyboardBuffered` of plugins (`:2051`, implementation `:2516`), on press only;
+   of held keys is skipped **for the whole frame** (`:2063-2067`).
+4. Single presses: `clbkProcessKeyboardBuffered` of plugins (`:2074`, implementation `:2539`), on press only;
    a consumed key is removed from the queue.
-5. Joystick: `PollJoystick`, then `UserJoyInput_OnRunning` (`:2064`, `:2438`).
-6. The sum of keyboard and joystick → `g_focusobj->ApplyUserAttitudeControls` (`:2073`).
+5. Joystick: `PollJoystick`, then `UserJoyInput_OnRunning` (`:2087`, `:2461`).
+6. The sum of keyboard and joystick → `g_focusobj->ApplyUserAttitudeControls` (`:2096`).
 
 All standard control is addressed **only to the vessel in focus**.
 
 ### Held keys
 
-`KbdInputImmediate_OnRunning` (`Orbiter.cpp:2229`) first gives the keys to the vessel
+`KbdInputImmediate_OnRunning` (`Orbiter.cpp:2252`) first gives the keys to the vessel
 (`ConsumeDirectKey` → `VESSEL2::clbkConsumeDirectKey`), and only then processes them itself.
 The table mapping keys to SDK calls is in [SDK-CHEATSHEET.md](SDK-CHEATSHEET.md), section 3.
 
 Important details:
 
 - RCS keys do not "ramp up": in a frame while the key is held the level is 1.0 (or 0.1 with Ctrl).
-  This is an `override` that is reset after every step (`Vessel.cpp:4093`).
+  This is an `override` that is reset after every step (`Vessel.cpp:4071`).
   The exact SDK counterpart is `IncThrusterGroupLevel_SingleStep`.
 - `SetAttitudeRotLevel` and `SetAttitudeLinLevel` write a **permanent** level: it must be
   reset when the key is released.
 - Control surfaces: the core writes into a "temporary" target, while `SetControlSurfaceLevel` from the SDK
-  always writes into the permanent one, overwriting the trim (`Vessel.cpp:11370`). We will have to drive the trim ourselves.
+  always writes into the permanent one, overwriting the trim (`Vessel.cpp:11350`). We will have to drive the trim ourselves.
 - **The core itself delivers held keys to `clbkConsumeDirectKey` only for the vessel in
   focus.** Add-ons' own held keys will not work on the host by themselves; the workaround is
   that the host plugin calls the public callback itself (section 23).
 
 ### Single presses
 
-`VESSEL::SendBufferedKey` (`VesselAPI.h:3311`, `Vessel.cpp:11524`) →
-`Vessel::ConsumeBufferedKey` (`Vessel.cpp:3806`), on **any** vessel:
+`VESSEL::SendBufferedKey` (`VesselAPI.h:3311`, `Vessel.cpp:11504`) →
+`Vessel::ConsumeBufferedKey` (`Vessel.cpp:3764`), on **any** vessel:
 
 - first `clbkConsumeBufferedKey` of the vessel itself (add-on keys);
 - then the vessel's standard processing: autopilot modes, RCS on and mode, undocking,
@@ -259,9 +263,9 @@ Important details:
   (`Src/Orbiter/Di7frame.cpp:190-191`), only if it is set in the settings.
 - There is no callback for plugins. But the polling result is available: on the client
   `VESSEL::GetManualControlLevel (group, MANCTRL_ANYMODE, MANCTRL_JOYSTICK)` returns
-  the stick deflection per RCS group (`VesselAPI.h:3139`, `Vessel.cpp:8950`).
+  the stick deflection per RCS group (`VesselAPI.h:3139`, `Vessel.cpp:8930`).
   The throttle lever sets a permanent main engine level of the focus vessel
-  (`Orbiter.cpp:2460-2470`), it is visible through `GetThrusterGroupLevel`.
+  (`Orbiter.cpp:2483-2493`), it is visible through `GetThrusterGroupLevel`.
 - A plugin's own DirectInput polling will most likely not get the device while the core's joystick
   is on (exclusive mode). Not checked.
 
@@ -322,11 +326,11 @@ Empty when an ImGui window has taken the keyboard.
 
 ### Scenarios
 
-- `oapiSaveScenario (fname, desc)` (`OrbiterAPI.h:6375`, `Orbiter.cpp:1477`) writes **only to
+- `oapiSaveScenario (fname, desc)` (`OrbiterAPI.h:6375`, `Orbiter.cpp:1496`) writes **only to
   a file** in the `Scenarios` folder. Contents: description, system and date, focus, camera, panel,
-  all vessels (`Vessel::Write`, `Vessel.cpp:8672`: name, class, `clbkSaveState` lines).
+  all vessels (`Vessel::Write`, `Vessel.cpp:8650`: name, class, `clbkSaveState` lines).
 - **A scenario cannot be loaded from a plugin at run time through the SDK.** There is no function;
-  the internal `Orbiter::Launch` (`Orbiter.cpp:703`) is called only from Launchpad and from the
+  the internal `Orbiter::Launch` (`Orbiter.cpp:707`) is called only from Launchpad and from the
   command line (`-s`). `oapiExitOrbiter` simply ends the process. But the plugin can
   close the session and press "Launch" in Launchpad itself — checked on a test rig, section 18.
 
@@ -335,10 +339,10 @@ Empty when an ImGui window has taken the keyboard.
 - Plugins are loaded once when Orbiter starts and live between sessions. Every session is
   a pair of `clbkSimulationStart` / `clbkSimulationEnd` on the same module object. All session
   state (vessel handles, tables) is reset in these callbacks.
-- `clbkSimulationEnd` is called **after** the world is destroyed (`Orbiter.cpp:957`, after
+- `clbkSimulationEnd` is called **after** the world is destroyed (`Orbiter.cpp:970`, after
   `DestroyWorld`), contrary to the description in `ModuleAPI.h:127`. Vessels must not be touched in it.
 - `clbkNewVessel` is not called for vessels from the scenario, only for those created at
-  run time, and before their setup is finished (`Orbiter.cpp:1277-1294`).
+  run time, and before their setup is finished (`Orbiter.cpp:1296-1313`).
 
 ### Creating and deleting
 
@@ -350,14 +354,14 @@ Empty when an ImGui window has taken the keyboard.
 - An add-on's internal state (the `clbkSaveState` lines) cannot be passed to a new vessel:
   `clbkLoadStateEx` is called only when a scenario is read.
 - `oapiDeleteVessel` (`OrbiterAPI.h:2886`) only marks the vessel; deletion happens at the end of the frame
-  (`KillVessels`, `Orbiter.cpp:1301`). Deleting the last vessel that can have the
+  (`KillVessels`, `Orbiter.cpp:1320`). Deleting the last vessel that can have the
   focus closes the session.
 
 ### How to recognize "the same vessel"
 
 - `OBJHANDLE` is just a pointer inside the process (`OrbiterAPI.h:145`). It is not sent over the network.
 - Vessels are matched by **name** (`oapiGetVesselByName`, case-insensitive search,
-  `Psys.cpp:121-126`). The core does not check name uniqueness, and a vessel cannot be renamed from the SDK.
+  `Psys.cpp:126-131`). The core does not check name uniqueness, and a vessel cannot be renamed from the SDK.
   The host makes sure names are unique itself.
 - The reference body, base and docking target in `VESSELSTATUS2` are handles too; their names go over the network.
 
@@ -366,7 +370,7 @@ Empty when an ImGui window has taken the keyboard.
 - Docked vessels are merged into a superstructure (`Src/Orbiter/SuperVessel.h`): it is
   integrated as one body, and the positions of the parts are derived from it.
 - `DefSetStateEx` on a part of a superstructure: position and velocity move **the whole assembly**
-  (`SuperVessel::RPlace`, `SuperVessel.cpp:309-331`), while the attitude is written only into the part and
+  (`SuperVessel::RPlace`, `SuperVessel.cpp:291-314`), while the attitude is written only into the part and
   overwritten on the next step. The assembly's attitude is set by `SetGlobalOrientation` and
   `SetAngularVel` — they take the superstructure into account. Checked on the stand (stage 3.5): the client flies the stack through one vessel and leaves the others alone.
 - `VS_DOCKINFOLIST` in `DefSetStateEx` at run time only rearranges pointers and does not
@@ -387,7 +391,7 @@ Orbiter already has "a vessel controlled from outside": the recording playback m
   quaternion interpolation.
 - While playback runs (the `bFRplayback` flag), the core ignores attempts to change thruster
   levels (`Src/Orbiter/Vessel.h:441` and further), direct position setting
-  (`Vessel.cpp:894`) and surface contact calculation (`Vessel.cpp:7315`).
+  (`Vessel.cpp:904`) and surface contact calculation (`Vessel.cpp:7294`).
 - This mode is not available from the SDK.
 
 For OLC this is a model of how the client should drive "foreign" vessels. If `DefSetStateEx`
@@ -405,15 +409,15 @@ No: it would be a workaround worse than the original problem.
 - The mode is switched on **only by the scenario**: the vessel's `FLIGHTDATA` line
   (`Vesselstatus.cpp:380-381`) → `bRequestPlayback` → reading at creation (`Vessel.cpp:769-772`).
   It cannot be switched on from the SDK. If the vessel in focus is in playback, the whole of
-  Orbiter goes into playback mode (`Orbiter.cpp:834-835`).
+  Orbiter goes into playback mode (`Orbiter.cpp:844-845`).
 - The mode blocks what OLC relies on: `DefSetStateEx` → `InitOrbiting` → `RPlace` →
-  `RPlace_individual` returns at once (`Vessel.cpp:894`, "ignore explicit state vector setting
-  during playback"); thruster levels (`Vessel.cpp:11043-11069`) and autopilot modes
-  (`:3704`, `:8034`) are ignored.
+  `RPlace_individual` returns at once (`Vessel.cpp:904`, "ignore explicit state vector setting
+  during playback"); thruster levels (`Vessel.cpp:11023-11049`) and autopilot modes
+  (`:3666`, `:8034`) are ignored.
 
 What the code confirms for the forum request: in playback the core does skip
-`RigidBody::Update` (`Vessel.cpp:7232`, for a supervessel `SuperVessel.cpp:770`), surface
-contact (`:7264`, `:7275`, `:7293`) and collisions (`:7492`). The branch already exists; the
+`RigidBody::Update` (`Vessel.cpp:7215`, for a supervessel `SuperVessel.cpp:733`), surface
+contact (`:7265`, `:7276`, `:7294`) and collisions (`:7487`). The branch already exists; the
 request should be for **a separate flag** next to it (the post's example is
 `VESSEL::SetExternalState`) under which the core skips the dynamics but accepts the state from
 the plugin, not for reusing playback. The main benefit is not saving computation (small for a
@@ -422,12 +426,12 @@ few vessels) but that the core stops fighting the plugin over collisions and sur
 ## 11. Vessel collisions
 
 - The new collision core is `Src/Orbiter/CollisionCore.h` (GJK and EPA for convex hulls),
-  added on 25.10.2026 as the first of three parts. It is used in `Vessel.cpp:6337` and further
-  (hull intersection) and `:6300-6316` (penetration depth when resolving a collision).
+  added on 25.10.2026 as the first of three parts. It is used in `Vessel.cpp:6320` and further
+  (hull intersection) and `Vessel.cpp:6653` (penetration depth when resolving a collision).
 - Commit `b0c518ab` (07.11.2026) fixed mesh collision bugs: the hull
   is recomputed on an animation change if the animation moves part of the collider
-  (`SetAnimation`, `Vessel.cpp:8418-8441`); in a superstructure stabilization is turned off right after a collision
-  (`SuperVessel.cpp:795-803`); the overlap check when
+  (`SetAnimation`, `Vessel.cpp:8396-8419`); in a superstructure stabilization is turned off right after a collision
+  (`SuperVessel.cpp:758-766`); the overlap check when
   imposing a state became deferred (section 5).
 - Turned on by the `VesselCollision` parameter in `Orbiter.cfg`, on by default
   (`Src/Orbiter/Config.cpp:50`, `:617`).
@@ -540,6 +544,7 @@ get stuck on a random commit between releases. So the main project is checked re
 | 2026-12-26 | `263bf5d3..bd82a723` | 5 commits (branch colliders-2): `[CORE/OVP] Fix docking clearzones, better collider visualization and telemetry`, `[OVP/D3D9] Add visual toggle to Launchpad`, `[CORE] Fix missing colliders for filename-loaded vessel meshes`, `[CORE] Apply colliders to filename-loaded vessels` — `Vessel.cpp` (+45/−20: collision mesh cache in `meshlist`, `GetColliderMesh`, `UpdateDockClearZones`), `Vessel.h`, D3D9Client; no new tags or releases; #735: draft, updated 2026-12-24 | The map is affected only by line shifts: `Vessel.cpp` references after line 3354 recalculated (+2…+22). SDK and protocol untouched | `bd82a723` |
 | 2026-12-27 | `bd82a723..bd82a723` | No new commits; no new tags or releases; #735: draft, updated 2026-12-24 | None | `bd82a723` |
 | 2026-12-28 | `bd82a723..bd82a723` | No new commits; no new tags or releases; #735: draft, updated 2026-12-24 | None | `bd82a723` |
+| 2026-12-28 | `bd82a723..cc986191` | A second check on the same day (the main session): 6 commits — `Body statevector refactoring (#738)` (`Body`, `Rigidbody`, `SuperVessel`, `Vessel`, `Psys` and others), a crash without a focus vessel (#761), the 2026 release preparation (#773, #723, #774), CI (#760). The `2026-rc1` tag is set on `cc986191`, but its packaging in GitHub Actions failed, there is no archive; #735: draft, updated 2026-12-24 | The map is affected: sections 3 and 5 are rewritten for the `S0` and `S1` buffers, line references recomputed. The SDK (`Orbitersdk/include`) did not change; by the code `DefSetStateEx`, landing and flying a bundle work as before, the rig check is task 3.35 | `cc986191` |
 
 ## 14. The plugin outside the frame: pause, windows, threads
 
@@ -547,7 +552,7 @@ Research I1 (2026-11-07).
 
 ### The main loop
 
-`Orbiter::Run` (`Orbiter.cpp:1051-1111`) does one of two things per iteration:
+`Orbiter::Run` (`Orbiter.cpp:1070-1130`) does one of two things per iteration:
 
 - if the Windows queue has a message, it processes it (`DispatchMessage`);
 - otherwise, during a session, it makes a step: `BeginTimeStep` → `UpdateWorld` → `EndTimeStep` →
@@ -562,9 +567,9 @@ sending states to 20–30 Hz. In Launchpad the loop waits for messages (`GetMess
 
 | Callback | While paused |
 |---|---|
-| `clbkPreStep`, `clbkPostStep` | No: only with `bRunning` (`Orbiter.cpp:1974, 1985`) |
+| `clbkPreStep`, `clbkPostStep` | No: only with `bRunning` (`Orbiter.cpp:1997, 2008`) |
 | `clbkProcessKeyboard*` | Yes, but only for the active window |
-| `clbkDeleteVessel` | May come: vessel deletion runs every frame (`Orbiter.cpp:1989`) |
+| `clbkDeleteVessel` | May come: vessel deletion runs every frame (`Orbiter.cpp:2012`) |
 | Drawing ImGui windows (`ImGuiDialog::OnDraw`) | Yes, if there is a graphics client and the window is open |
 | Messages to your own Windows window (`WM_TIMER`, `WM_APP`) | Yes, always: while paused, with an inactive window, in console mode |
 
@@ -575,10 +580,10 @@ The reliable way is the plugin's own hidden window (`HWND_MESSAGE`) with a timer
 ### How time commands are applied
 
 - `oapiSetPause` only remembers the request; the pause changes at the start of the next step, where
-  `clbkPause` is also called (`Orbiter.cpp:1213-1217, 1766-1775`).
+  `clbkPause` is also called (`Orbiter.cpp:1232-1236, 1789-1798`).
 - `oapiSetTimeAcceleration` takes effect at once, including while paused, and calls
   `clbkTimeAccChanged` at once. A core bug: both callback arguments are the new value
-  (`Orbiter.cpp:1442-1446`), so the plugin must remember the previous warp itself.
+  (`Orbiter.cpp:1461-1465`), so the plugin must remember the previous warp itself.
 - `oapiSetSimMJD` performs the time jump at once and calls `clbkTimeJump`.
 
 ### Threads
@@ -610,7 +615,7 @@ Research I2 (2026-11-07).
   `Interpreter.cpp:70`), there is no search for another copy's window.
 - **The root is the process's current folder**, not the exe folder. All paths are relative:
   `Orbiter.cfg`, `Orbiter.log`, `Config\`, `Scenarios\`, `Modules\Plugin\`
-  (`Orbiter.cpp:74, 209, 398, 455`, `Config.cpp:35-42`). The settings file name can now be changed with `-n/--cfgname` (see below).
+  (`Orbiter.cpp:74, 210, 402, 459`, `Config.cpp:35-42`). The settings file name can now be changed with `-n/--cfgname` (see below).
 - **There are no switches to choose folders, but the settings file name can be chosen** (since 2026-11-23, #721).
   All switches (`cmdline.cpp:165-188`): `-S/--scenario`, `-s/--scenariox` (a scenario and exit after the
   session), `-x/--fastexit`, `-v/--openvideotab`, `-l/--keeplog`, `-f/--fixedstep`,
@@ -657,7 +662,7 @@ Research I4 (2026-11-07).
 - The item's window is an ordinary modal Win32 dialog from the DLL resources: there is no ImGui in Launchpad,
   it is created only for a session. Examples: `Orbitersdk/samples/LaunchpadParamTemplate`,
   `Src/Plugin/LaunchpadExtensions/AtmConfig`.
-- `clbkWriteConfig` is called before every session starts (`Orbiter.cpp:709-710`): this is
+- `clbkWriteConfig` is called before every session starts (`Orbiter.cpp:713-714`): this is
   the only "a scenario is starting now" moment, and the start cannot be cancelled from it.
 - **There is no public API to start a scenario**, but Launchpad is an ordinary Win32 dialog in the same
   process, and the plugin can select a scenario and press "Launch" itself (section 18, checked on a
@@ -668,12 +673,12 @@ Research I4 (2026-11-07).
 
 - The `ImGuiDialog` class (`OnDraw` is overridden), opened with `oapiOpenDialog(ImGuiDialog*)`.
   Drawing happens from `Render3DEnvironment` every frame, including while paused
-  (`Orbiter.cpp:1021-1030`).
+  (`Orbiter.cpp:1040-1049`).
 - The example is `Src/Plugin/Framerate/Framerate.cpp`: the module inherits both `Module` and
   `ImGuiDialog`. The plugin includes `imgui.h` and links with ImGui from the Orbiter build.
 - Opening a window for the player: `oapiRegisterCustomCmd` (the Ctrl+F4 list) and
   `oapiRegisterCustomMenuCmd` (a menu button). While an ImGui window has focus, it takes the
-  keyboard (`Orbiter.cpp:2548-2556`).
+  keyboard (`Orbiter.cpp:2571-2579`).
 - Catches: `oapiOpenDialog` crashes outside a session — there is no window manager
   (`OrbiterAPI.cpp:2182-2186`); the window manager is recreated in every session; without a
   graphics client there is no ImGui.
@@ -686,7 +691,7 @@ Research I4 (2026-11-07).
 - `oapiCreateAnnotation` — permanent text on screen, only in a session and with a graphics
   client. Since commit `dabade26` the label is drawn through ImGui: `DialogManager::ImGuiNewFrame`
   goes over all labels (`DlgMgr.cpp:573-575`), so it is visible while paused too, but disappears
-  together with the windows when the interface is hidden (`Orbiter.cpp:1024-1025`). The text is expected in UTF-8;
+  together with the windows when the interface is hidden (`Orbiter.cpp:1043-1044`). The text is expected in UTF-8;
   a string that is not valid UTF-8 is treated as Windows-1252 and converted
   (`ScreenAnnotation::SetText`, `GraphicsAPI.cpp:837`). The SDK call and the ABI are the same; `GraphicsClient::clbkCreateAnnotation`
   is marked deprecated and no longer used by the core.
@@ -713,15 +718,15 @@ Research I5 (2026-11-07). What else the client needs to see the same as the host
 
 ### Thrusters, fuel and exhaust
 
-- The exhaust is drawn by the level of each thruster (`Vessel.cpp:1390`), so the protocol carries
+- The exhaust is drawn by the level of each thruster (`Vessel.cpp:1402`), so the protocol carries
   thruster levels, not group levels.
-- **The core zeroes a thruster without fuel every step** (`Vessel.cpp:4091`). If the client's copy of the
+- **The core zeroes a thruster without fuel every step** (`Vessel.cpp:4069`). If the client's copy of the
   vessel has an empty tank, there will be no exhaust. So fuel is applied before thrust
   and must not drift far from the host.
 - The thrust on the client is real: the client's physics accelerates the vessel between state
-  impositions (`Vessel.cpp:3914-3920, 4076-4097`). Since the state is imposed every frame,
+  impositions (`Vessel.cpp:3883-3889, 4054-4075`). Since the state is imposed every frame,
   the error is no more than one step — this works as prediction.
-- A vessel on the surface with non-zero thrust switches to flight by itself (`Vessel.cpp:7256-7272`).
+- A vessel on the surface with non-zero thrust switches to flight by itself (`Vessel.cpp:7239-7251`).
 - Autopilots must not be turned on for the vessel copy on the client: they add their own thrust on top of
   the imposed one.
 - Engine sound comes from the XRSound add-on, not the core; it takes the thruster group levels and
@@ -730,7 +735,7 @@ Research I5 (2026-11-07). What else the client needs to see the same as the host
 ### Animations, lights, add-on keys
 
 - **Animations** are read and set without knowing the class (`GetAnimPtr`, `SetAnimation`,
-  `Vessel.cpp:8418-8441, 10575-10589`), but only as a picture and a collision hull:
+  `Vessel.cpp:8396-8419, 10555-10569`), but only as a picture and a collision hull:
   the module's internal state (for example, "gear down" on the DeltaGlider) does not
   change from this, and it affects the physics (touchdown points, `GearSubsys.cpp:244-248`). Animation numbers have no general meaning — each
   class has its own.
@@ -744,9 +749,9 @@ Research I5 (2026-11-07). What else the client needs to see the same as the host
 
 ### What the copy on the client can decide by itself (risk of drift)
 
-- auto-docking (`Vessel.cpp:7530-7581`) — section 9;
+- auto-docking (`Vessel.cpp:7503-7554`) — section 9;
 - collisions and destruction at a relative speed above 500 m/s
-  (`Vessel.cpp:6910-6914`) — collisions are turned off on the client;
+  (`Vessel.cpp:6901-6905`) — collisions are turned off on the client;
 - random DeltaGlider failures (`DeltaGlider.cpp:687-727`);
 - Atlantis creates and deletes vessels itself (tank, boosters, MMU) — on the client this gives
   extra vessels. This is a stage 4 question (add-on vessels).
@@ -759,13 +764,13 @@ there is no standard way to load it into an already living vessel on the client.
 Reconnaissance on 2026-11-17: the main risk of stage 2 is whether the client plugin can start the world
 sent by the host. Checked with a throwaway plugin on a test rig (Windows 11 ARM, D3D9Client).
 
-**What the core does when a session closes** (`Orbiter::CloseSession`, `Orbiter.cpp:913`), in
+**What the core does when a session closes** (`Orbiter::CloseSession`, `Orbiter.cpp:924`), in
 order:
 
-1. saves the world to `Scenarios\(Current state).scn` (`Orbiter.cpp:922`);
+1. saves the world to `Scenarios\(Current state).scn` (`Orbiter.cpp:935`);
 2. shows Launchpad — when shown, it selects `(Current state)` in the list
    (`TabScenario.cpp:252`, `RefreshList`);
-3. deletes the world and only then calls `clbkSimulationEnd` of the plugins (`Orbiter.cpp:957`).
+3. deletes the world and only then calls `clbkSimulationEnd` of the plugins (`Orbiter.cpp:970`).
 
 The "Launch" button (`IDLAUNCH = 1000`, `resource.h:135`) takes the scenario selected in the list
 (`IDC_SCN_LIST = 1090`) and calls `Orbiter::Launch` (`Launchpad.cpp:339-342`). Launchpad is
@@ -833,10 +838,10 @@ reach the pilot's vessel on the host.
 - **Comms** (`MfdComms.cpp:171-172`) changes the NAV receiver frequencies (`Vessel::IncNavChannel`)
   and the transponder (`IncXpdrChannel`). From the SDK: `VESSEL::SetNavRecv`/`GetNavChannel`
   (`VesselAPI.h:5389`); a frequency is a step 0…NAV_RADIO_NSTEP, `freq = step*0.05 +
-  NAV_RADIO_FREQ_MIN` (`Vessel.cpp:1075-1081`). A vessel has `nnav` receivers (2 by default,
+  NAV_RADIO_FREQ_MIN` (`Vessel.cpp:1087-1093`). A vessel has `nnav` receivers (2 by default,
   `Vessel.cpp:750`).
 - **MFD Map** (`MfdMap.cpp:556`) sets the landing target `SetLandingTarget(Base*)`; it has no public
-  SDK access and only affects hints (`Vessel.cpp:7400`). No need to send it.
+  SDK access and only affects hints (`Vessel.cpp:7382`). No need to send it.
 - **Docking** changes nothing in the vessel except its own port selection (the IDS frequency of a
   port, `SetIDSChannel`, belongs to the target and is not changed by the navigator).
 - Other MFD state (mode, target, reference) lives in the navigator's MFD and is not sent.
@@ -882,16 +887,16 @@ Orbiter's stock playback.
 
 ### How recording works
 
-- Recording is started only by `Orbiter::ToggleRecorder` (`Orbiter.cpp:1574`): the Ctrl+C key
-  (`Keymap.cpp:214`, `Orbiter.cpp:2322`) or the `DlgRecorder` dialog (`DlgRecorder.cpp:38-52`).
+- Recording is started only by `Orbiter::ToggleRecorder` (`Orbiter.cpp:1597`): the Ctrl+C key
+  (`Keymap.cpp:214`, `Orbiter.cpp:2345`) or the `DlgRecorder` dialog (`DlgRecorder.cpp:38-52`).
   The SDK has no function to start recording, and a plugin cannot call a method of class `Orbiter`.
   The SDK only offers `VESSEL::Recording`/`Playback` and `VESSEL::RecordEvent`
-  (`VesselAPI.h:4163-4187`, `Vessel.cpp:10607-10620`), which work when a recording is already
+  (`VesselAPI.h:4163-4187`, `Vessel.cpp:10587-10600`), which work when a recording is already
   running.
 - The key arrives from the render window, so a server without graphics has nothing to start the
   stock recording with. The SDK does not let a plugin pass a key to the core (`SendBufferedKey`
-  acts on a vessel, `VesselAPI.h:3311`). Recording during playback is forbidden (`Orbiter.cpp:1576`).
-- Every vessel calls `Vessel::FRecorder_Save` each frame (`Vessel.cpp:7599`) if it has `bFRrecord`;
+  acts on a vessel, `VesselAPI.h:3311`). Recording during playback is forbidden (`Orbiter.cpp:1599`).
+- Every vessel calls `Vessel::FRecorder_Save` each frame (`Vessel.cpp:7572`) if it has `bFRrecord`;
   only `ToggleRecorder` sets that flag.
 
 ### Files
@@ -905,15 +910,15 @@ Directory `Flights\<name>\` (`FlightRecorder.cpp:776-790`), all files are text. 
 | `<vessel>.att` | `STARTMJD`, `REF`, `FRM ECLIPTIC` or `HORIZON`; lines "time a0 a1 a2" (Euler angles) |
 | `<vessel>.atc` | Vessel events: "time ENG 0:0.50 1:…" (engine levels), `NAVMODE`, `RCSMODE`, `UNDOCK`, `ATTACH`, `DETACH`, `LANDED`, `TAKEOFF`, `LIGHTSOURCE` and custom `RecordEvent` events |
 | `system.dat` | World events: `TACC` (time acceleration), `CAMERA`, `FOCUS`, `NOTE`, `JUMPTOTIME`, `ENDSESSION` |
-| `Playback\<name>.scn` | The scenario at the start of the recording (`SavePlaybackScn`, `Orbiter.cpp:1557`); recorded vessels carry a `FLIGHTDATA` line in it (`Vessel.cpp:8766`) |
+| `Playback\<name>.scn` | The scenario at the start of the recording (`SavePlaybackScn`, `Orbiter.cpp:1580`); recorded vessels carry a `FLIGHTDATA` line in it (`Vessel.cpp:8746`) |
 
 - Sampling rate: in free flight a `.pos` line at least every 2 s (`max_step`), more often when the
   velocity vector turns by more than 0.5° (`cddir < 0.995`), and on a state change (landing,
   takeoff, reference body change). Playback interpolates between lines using position and
   velocity (`FlightRecorder.cpp:479+`), so denser writing is not required.
-- Playback starts when the scenario has a `Playback <name>` line (`State.cpp:94`) and the vessels
+- Playback starts when the scenario has a `Playback <name>` line (`State.cpp:99`) and the vessels
   have `FLIGHTDATA`: vessels read their files (`FRecorder_Read`, `Vessel.cpp:769`), the core
-  opens `system.dat` (`Orbiter.cpp:834-836`). The core drives vessels in playback itself and
+  opens `system.dat` (`Orbiter.cpp:844-846`). The core drives vessels in playback itself and
   ignores their physics and input (`bFRplayback`); playback ends with the end of the file
   (`FRecorder_CheckEnd`).
 - The format has no version and no checksums; unknown `.atc` lines are passed to the vessel
@@ -962,13 +967,13 @@ participant sees the deployed gear, an open hatch, a radiator, etc., and can it 
 ### General animation transfer (no knowledge of the class)
 
 - A plugin reads all animations of a vessel: `VESSEL::GetAnimPtr` returns the `ANIMATION` array and
-  the number of animations (`Vessel.cpp:10585`), each with a current state 0…1 (`OrbiterAPI.h:1542`).
-  The state is set by `SetAnimation(index, value)` (`Vessel.cpp:8418`); the value is just stored, and the
+  the number of animations (`Vessel.cpp:10565`), each with a current state 0…1 (`OrbiterAPI.h:1542`).
+  The state is set by `SetAnimation(index, value)` (`Vessel.cpp:8396`); the value is just stored, and the
   appearance and the collision hull update themselves.
 - Animation indices are defined by the order of `CreateAnimation` in the vessel module. An identical vessel
   (the same class and add-ons, which are in one package for us) gets the same indices on the host and the
   client. The plugin does not know what an index means — a pair "index → value" is transferred.
-- Control surface animations are set by the core itself every step from the levels (`Vessel.cpp:2037`);
+- Control surface animations are set by the core itself every step from the levels (`Vessel.cpp:2049`);
   transferring them is pointless, the client overwrites the value.
 - A module sets its animations itself only while a mechanism is moving: for the DeltaGlider gear
   `SetAnimation` is called only when `gear_state.Process` returned `true`, i.e. the speed is not zero
@@ -1023,7 +1028,7 @@ class) or a combination (recommended).
 ## 22. Vessel collisions reset the time acceleration (task 5.2)
 
 Task 5.2 (2026-11-19), base commit `a7a3396e`. With vessel collisions on (`VesselCollision`,
-on by default) the core in `Vessel::ResolveCollisionWith` (`Vessel.cpp:6586`) resets the time
+on by default) the core in `Vessel::ResolveCollisionWith` (`Vessel.cpp:6576`) resets the time
 acceleration to x1 every frame when two vessels are closer than the sum of their sizes plus
 5 m. So a director request for x10 on a host with two vessels nearby bounced back at once.
 Rig check (host .163, FD on olc-win-arm, scenario `Two DG 20 m`): with `VesselCollision = FALSE`
@@ -1039,9 +1044,9 @@ where the plugin lacked the SDK; for each — whether the plugin can do it and w
 
 | Place | What Orbiter does | Can the plugin do it? | PR |
 |---|---|---|---|
-| An add-on's held keys for a vessel not in focus | The core calls `clbkConsumeDirectKey` only for the vessel in focus (`Orbiter.cpp:2231`) | **Yes.** The `VESSEL2` callbacks are public (`VesselAPI.h:5505`); the host can call `clbkConsumeDirectKey(kstate)` of the pilot's vessel itself, with the pilot's key state. That is how Shuttle-A uses `Ctrl+Num0`/`Ctrl+Num.` (pod tilt, `ShuttleA.cpp:1806`) and DeltaGlider `Alt+Num+` (scramjet thrust, `ScramSubsys.cpp:236`) | Not needed |
+| An add-on's held keys for a vessel not in focus | The core calls `clbkConsumeDirectKey` only for the vessel in focus (`Orbiter.cpp:2254`) | **Yes.** The `VESSEL2` callbacks are public (`VesselAPI.h:5505`); the host can call `clbkConsumeDirectKey(kstate)` of the pilot's vessel itself, with the pilot's key state. That is how Shuttle-A uses `Ctrl+Num0`/`Ctrl+Num.` (pod tilt, `ShuttleA.cpp:1806`) and DeltaGlider `Alt+Num+` (scramjet thrust, `ScramSubsys.cpp:236`) | Not needed |
 | Cockpit clicks of a vessel not in focus | The core passes a click only to the vessel in focus (`Pane.cpp:574, 587, 601`); plugins have no click callback | **Half.** The host can call the public `clbkVCMouseEvent(id, event, p)` itself: in DeltaGlider the element is found by number without a loaded cockpit (`Instrument.cpp:417-423`). But the client cannot **learn** about the pilot's click: a plugin does not see it. A 2D panel click comes with a `context` pointer from the client's process — meaningless on the host | **A small one is needed:** tell plugin modules about a panel or cockpit click (vessel, area number, event, point) — in those three places of `Pane.cpp`. Needed for 4B (navigator) and the retro doors on a client |
-| The warp reset near vessels | `Vessel::ResolveCollisionWith` sets x1 while vessels are closer than the sum of their sizes plus 5 m (`Vessel.cpp:6586`) | A workaround exists: `VesselCollision = FALSE` | Not needed now. The behaviour is meant to protect the collision computation; changing it is a question for the Orbiter team, not a fix. Return to it if the host suffers without collisions |
+| The warp reset near vessels | `Vessel::ResolveCollisionWith` sets x1 while vessels are closer than the sum of their sizes plus 5 m (`Vessel.cpp:6576`) | A workaround exists: `VesselCollision = FALSE` | Not needed now. The behaviour is meant to protect the collision computation; changing it is a question for the Orbiter team, not a fix. Return to it if the host suffers without collisions |
 | Loading a scenario at runtime | No such function in the SDK | The workaround works (section 18): 10 connections in a row without failures | Not needed now; `oapiLoadScenario` would be handy, but it is a session rebuild in the core — a big PR |
 | A vessel "controlled from outside", without its own physics | Inside there is a similar recording playback mode (`bFRplayback`), not available from the SDK | Imposing the state every frame (`DefSetStateEx`) gives a drift of millimetres | Not needed now; return to it if we hit performance or collisions on the client |
 
