@@ -35,8 +35,9 @@ everything goes on as now: the daily check moves the base commit along `main`.
    build of Orbiter (3.36).
 4. Update the test procedure, the pilot guide, the installation and the PDFs, build the round 2
    package (3.37).
-5. Check the package on a real computer with Windows 10 or 11, if one is found before the tests start
-   (3.38).
+5. Check OLC on a real computer with Windows 10 or 11 (3.38). This does not wait for the release: once
+   a computer is found, we check on the build we have, release or pre-release (the owner, 2026-12-28).
+   The club does not get a pre-release build.
 6. The owner merges the branch, sets the tag and hands the package to the club (3.39).
 7. From the feedback decide where OLC goes and write the questions to the Orbiter community (3.40).
 
@@ -324,7 +325,7 @@ reaches a vessel on the host"; [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md), sec
 | 3.35 | Repeat the rig checks on the release base. First — a docked bundle on the client while paused: in `84a4c7d8` (#738) the core stores vessel states in a new way, and by the code the other vessels of a bundle are updated only at the next step | Rigs | The bundle does not come apart while paused; docking, landing, pause, warp, input and client exit work as on the previous base | stop: waits for the Orbiter 2026 release |
 | 3.36 | Check the official release archive: x64, D3D9Client, SPICE kernels, loading of our plugin | Rigs | An answer whether the testers install the official Orbiter or our build; `PACKAGE.md` updated | stop: waits for the Orbiter 2026 release |
 | 3.37 | Update the test procedure, the pilot guide, the installation and the PDFs; build the round 2 package in a separate folder (the round 1 package stays as it is) | Mac, rigs | An installation from scratch by the documents works on a clean rig | stop: waits for the Orbiter 2026 release |
-| 3.38 | Check the round 2 package on a real computer with Windows 10 or 11 and a graphics card (one built into the processor is enough) — preferably before the club gets it; without a computer it does not delay the handover | The owner's computer | Installation, graphics and docking by the procedure work | stop: the owner is needed — a Windows computer; after 3.37 |
+| 3.38 | Check OLC on a real computer with Windows 10 or 11 and a graphics card (one built into the processor is enough) on the available build: on the Orbiter 2026 release, and before it on the base commit, after a run on the rigs. After the release repeat it briefly on the round 2 package. It does not delay the handover to the club | The owner's computer | Installation, graphics and docking by the procedure work | stop: the owner is needed — a Windows computer |
 | 3.39 | Merge the branch into `main`, set the tag (`v0.2` or `v0.3`), hand the round 2 package to the club for the January tests (decisions 59, 60) | The owner | The club has the package | stop: done by the owner; after 3.37 |
 | 3.40 | From the club's feedback and the hardware check decide where OLC goes and write the questions to the Orbiter community | The owner, the main session | A decision in `DECISIONS.md`, the owner has the list of questions | waits for people; after 3.39 |
 
