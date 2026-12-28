@@ -42,7 +42,8 @@ everything goes on as now: the daily check moves the base commit along `main`.
 
 The club starts the tests in January 2027 and gets the new package, not the round 1 one (the owner,
 2026-12-28). The version is 0.2 or 0.3: 0.3 if the hardware rig is found earlier and leads to fixes.
-The owner decides the number (decision 59).
+The owner decides the number (decision 59). If the Orbiter release is late, we do not build a package
+on a commit of `main`: we wait for the release even if the tests start later (the owner, 2026-12-28).
 
 If OLC needs something that Orbiter 2026 does not have, we choose in this order: do it with the
 plugin's own means; postpone the feature; ask the Orbiter developers for an API. Moving to `main` is
