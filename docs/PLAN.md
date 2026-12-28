@@ -16,13 +16,41 @@ I — research, S — test rigs.
 | 0. Test rig | Orbiter built from the base commit, an empty plugin loads, the plugin builds in CI | done (Windows 11 ARM, 2026-11-17) |
 | 1. Idea check | The host sends vessel states, the client shows them; shared time and pause | done on the rigs (with graphics and over the network between machines); waits for people: smoothness by eye in a live window |
 | 2. Observer | The client sees the host's world, switches camera and vessels | done on the rigs: 2.1–2.7, 5 of 6 criteria; waits for people: F3 by eye |
-| 3. Two vessels (the first working version) | Everyone controls their own vessel; rendezvous and docking of two DeltaGliders in orbit | done on the rigs: 3.0–3.6 and 3.8–3.23; waits for people: docking (3.7) with the round 1 package |
+| 3. Two vessels (the first working version) | Everyone controls their own vessel; rendezvous and docking of two DeltaGliders in orbit | done on the rigs: 3.0–3.6 and 3.8–3.23; waits for people: docking (3.7) with the round 2 package |
 | 4. Crew | 4A: everyone sees the vessel state (mechanisms, NAV frequencies); 4B: two in one vessel — pilot and navigator | 4A — done except the check by people: 4A.1–4A.4 (protocol version 7, decisions 57, 58); 4B — postponed |
 | 5. For the flight director | Shared pause, watching any vessel, saving and debriefing a flight | done except the check by people: 5.1–5.9 (protocol version 6, rig check); the round 1 test package built on 2026-11-19 |
 
-Order: version 0.1 is handed over for tests by people (the round 1 package); the work on the next version goes on in the `dev-0.2` branch (decision 60); next — the test results; 4B and the rest of the postponed work — after them (decisions 46, 52). Everything our rigs can check is done without waiting for the tests by people (decision 53).
+Order: version 0.1 is handed over to the club (the round 1 package), but the tests start in January 2027 on the new package; the work on the next version goes on in the `dev-0.2` branch (decision 60); next — the [plan after the Orbiter 2026 release](#plan-after-the-orbiter-2026-release) (decision 62) and the test results; 4B and the rest of the postponed work — after them (decisions 46, 52). Everything our rigs can check is done without waiting for the tests by people (decision 53).
 Alongside all stages: the plugin log, network statistics (delay, loss, position
 error), documentation.
+
+## Plan after the Orbiter 2026 release
+
+Decision 62. We wait for the official Orbiter 2026 release and pin OLC to it. Until the release
+everything goes on as now: the daily check moves the base commit along `main`.
+
+1. Pin the base commit to the release tag (3.34).
+2. Build OLC on this base and repeat the rig checks (3.35).
+3. Check the official release archive: if it fits, the testers install it and the plugin, not our
+   build of Orbiter (3.36).
+4. Update the test procedure, the pilot guide, the installation and the PDFs, build the round 2
+   package (3.37).
+5. Check the package on a real computer with Windows 10 or 11, if one is found before the tests start
+   (3.38).
+6. The owner merges the branch, sets the tag and hands the package to the club (3.39).
+7. From the feedback decide where OLC goes and write the questions to the Orbiter community (3.40).
+
+The club starts the tests in January 2027 and gets the new package, not the round 1 one (the owner,
+2026-12-28). The version is 0.2 or 0.3: 0.3 if the hardware rig is found earlier and leads to fixes.
+The owner decides the number (decision 59).
+
+If OLC needs something that Orbiter 2026 does not have, we choose in this order: do it with the
+plugin's own means; postpone the feature; ask the Orbiter developers for an API. Moving to `main` is
+only for the case when OLC cannot be used without it, and the owner decides. We do not start our own
+version of Orbiter (decision 1).
+
+Tasks 3.34–3.37 are opened by the main session once the release is out: it changes their status to
+`waiting`. Test builds (`rc`) do not count as the release.
 
 ## Work queue without Windows
 
@@ -291,6 +319,13 @@ reaches a vessel on the host"; [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md), sec
 | 3.31 | Remove the code duplicates found by the audit of 2026-11-23: `makeUdpPacket` (`core/host_link.cpp`, `core/client_link.cpp`) — into one place in the core; `objectName` (`plugin/host_side.cpp`, `plugin/client_side.cpp`); the `Dock` link comparison (three copies) — one function next to `struct Dock`; `kNavScan`, `kStatsInterval` — shared plugin constants; the defaults in `plugin/config.h` — from the core constants (`kDefaultPort` and others); `HostSide::repeatLanded` and `sendWorld` build `LANDED` with one function; the test functions `testNextSendTime`, `testBytes`, `testSilence` — into the anonymous namespace. Behaviour does not change | Mac, CI, rig | Core and tests without warnings, CI green, on the rig connecting, docking (`OlcRigTest`) and landing repeat as before | done (2026-11-23): `makeUdpPacket` is in `core/header.h` next to `makeTcpFrame`; `sameDockLink` (a link in either order) is in `core/messages.h`, used by `HostLink::sendDock`, `ClientSide::applyDocks` and `HostSide::detectDocking` (the host always names a link from the smaller `net_id`, so for the plugin the result is the same), with a test; `objectName`, `kNavScan`, `kStatsInterval` are in the new `plugin/common.h`; the `Port`, `MaxPlayers`, `DisplayDelay` defaults come from `kDefaultPort`, `kDefaultMaxPlayers`, `kDefaultDisplayDelay`; `LANDED` is built by `landedMessage`; the three test functions are in the anonymous namespace. Core on Mac and MSVC x64 on .163 without warnings, 14 of 14 tests; CI (Windows and Linux) green. Rig (host .163 without graphics, client .162 without graphics): the client joined and took `GL-01`; `OlcRigTest` docked `GL-01` and `GL-02` (code 0), the client repeated the link (code 0); in "Orbit host" the client, where `GL-01S` was flying, got `LANDED` and logged "vessel 'GL-01S' landed". Nothing dropped, `bad UDP 0`, no rejected input |
 | 3.32 | The client's plugin version in the host log: the line about a joining player gets `plugin <version>` from `HELLO` — after a lesson the log shows who had a different package (the owner's decision of 2026-11-23) | Mac, CI | A test of the log line | done (2026-11-23): `HostLink` writes `joined as client N (own scenario, plugin 0.1)`; the `test_link` tests check the line; core without warnings, 14 of 14 tests |
 | 3.33 | Investigate and fix: in short rig runs (`-T 30`) the host logs "client left (connection lost)" instead of "client session ended". Hypothesis from the code: in `ClientLink::stop` the client sends `BYE` and closes the socket at once without reading the host's incoming TCP messages; Windows sends RST when a socket with unread data is closed, and the host loses `BYE`. The harm is only the host log text (the pilot's vessel is held for 60 s in both cases). Fix: before `BYE` read and drop the incoming data, then close | Rig | On the rig 5 short runs before and after: before — "connection lost" reproduces, after — "client session ended"; core tests pass | done (2026-11-23): `ClientLink::stop` reads and drops the incoming data after `BYE`, then closes the socket. The mechanism is confirmed by the test `testClientStopWithUnreadData` (the host sends a message, the client does not read it and leaves): on Windows (MSVC x64, .163) without the fix the test failed — the host logged "connection lost"; with the fix `test-link` passed 5 times out of 5, all 14 tests pass. On the rig (.163 host, .162 client, `-T 30`) without the fix 11 short Orbiter runs (5 "Spawn host", 1 "Orbit host", 5 with a scenario where `LANDED` repeats every 2 s) — "connection lost" did not happen this time: the loss depends on whether unread data is left at the moment of exit; with the fix 5 runs of 5 ended with "client session ended". The fixed plugin is installed on .162 and .163. Started by the scheduled run (Sonnet subagent), finished by the main session |
+| 3.34 | Pin the base commit to the Orbiter 2026 release tag (decision 62): CI, documents, the check procedure — section 13 of `ORBITER-INTERNALS.md` | Mac, CI | CI is green on the tag's commit; the check only watches `main` and reports, it does not move the base | stop: waits for the Orbiter 2026 release |
+| 3.35 | Repeat the rig checks on the release base. First — a docked bundle on the client while paused: in `84a4c7d8` (#738) the core stores vessel states in a new way, and by the code the other vessels of a bundle are updated only at the next step | Rigs | The bundle does not come apart while paused; docking, landing, pause, warp, input and client exit work as on the previous base | stop: waits for the Orbiter 2026 release |
+| 3.36 | Check the official release archive: x64, D3D9Client, SPICE kernels, loading of our plugin | Rigs | An answer whether the testers install the official Orbiter or our build; `PACKAGE.md` updated | stop: waits for the Orbiter 2026 release |
+| 3.37 | Update the test procedure, the pilot guide, the installation and the PDFs; build the round 2 package in a separate folder (the round 1 package stays as it is) | Mac, rigs | An installation from scratch by the documents works on a clean rig | stop: waits for the Orbiter 2026 release |
+| 3.38 | Check the round 2 package on a real computer with Windows 10 or 11 and a graphics card (one built into the processor is enough) — preferably before the club gets it; without a computer it does not delay the handover | The owner's computer | Installation, graphics and docking by the procedure work | stop: the owner is needed — a Windows computer; after 3.37 |
+| 3.39 | Merge the branch into `main`, set the tag (`v0.2` or `v0.3`), hand the round 2 package to the club for the January tests (decisions 59, 60) | The owner | The club has the package | stop: done by the owner; after 3.37 |
+| 3.40 | From the club's feedback and the hardware check decide where OLC goes and write the questions to the Orbiter community | The owner, the main session | A decision in `DECISIONS.md`, the owner has the list of questions | waits for people; after 3.39 |
 
 **Results of task 3.0 (2026-11-18).** The wired Proxmox pair (host Windows 11, client Windows 10, without
 graphics), the recorded DeltaGlider flight, 180 s per set, RTT 0.3–0.5 ms:
