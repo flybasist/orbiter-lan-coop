@@ -66,7 +66,8 @@ The Orbiter source code is not part of this repository. A separate clone of
 
 1. **A plugin, not a fork.** OLC works through the official Orbiter SDK (`Orbitersdk/include`)
    and does not need a modified core. If a hook in the core is unavoidable, that is a separate
-   decision made as a PR to `orbitersim/orbiter`, not as a local change.
+   decision made as a request or a PR to `orbitersim/orbiter`, not as a local change. A person writes the
+   code and the description of such a PR: they are not accepted from AI (decision 63).
 2. **The Orbiter clone is read-only.** Nothing is changed in it and nothing is built "for us".
    The only allowed action is updating from GitHub (`git pull --ff-only`) during an upstream
    check. The core map and all conclusions about it live here, in `docs/ORBITER-INTERNALS.md`.

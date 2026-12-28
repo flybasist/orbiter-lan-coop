@@ -1054,3 +1054,5 @@ Conclusion: of the five places a PR is needed in one — notifying plugins about
 The rest is done by the plugin or already worked around. Calling vessel callbacks directly is legitimate
 SDK use (the methods are public), but a vessel module may expect to be in focus (for example, Shuttle-A
 redraws an area of panel 0); every such use is checked on a rig.
+
+A person writes the code and the description of a PR to Orbiter: they are not accepted from AI (decision 63).

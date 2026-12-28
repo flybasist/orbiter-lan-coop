@@ -124,7 +124,7 @@ The detailed key table is in [SDK-CHEATSHEET.md](SDK-CHEATSHEET.md), section 3.
 | **Authoritative host** (all physics on one computer) | Everyone computes their own vessel (like OMP) — worlds drift apart, player docking and time acceleration break. Deterministic lockstep is impossible: Orbiter's simulation step comes from the real clock. |
 | **A network, not two seats at one PC** | The core knows one focus, one camera, one window (`g_focusobj` — about 190 uses). Two sets of keyboard and mouse would mean rewriting the core. |
 | **The host is the same Orbiter with the plugin**: a host-player or a server without graphics | No separate server program is needed: Orbiter can run without a graphics client (the "Orbiter Server Console"), and the physics is computed by the same code as everyone's (decision 34). |
-| **A plugin, not a fork** | A fork has to be maintained after the main project. The SDK is enough for the prototype; missing hooks go as PRs to the main project. |
+| **A plugin, not a fork** | A fork has to be maintained after the main project. The SDK is enough for the prototype; missing hooks go as requests or PRs to the main project (a person writes the PR code, decision 63). |
 | **The base is `main` at a fixed commit**, the target is the nearest official release | The 2024 release is almost two years older; it has no vessel collisions, no ImGui dialogs, no `oapiGetKeyState`. |
 | **LAN only** | The internet needs NAT handling, security and latency compensation — not needed for a classroom. |
 

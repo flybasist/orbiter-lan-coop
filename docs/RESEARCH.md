@@ -65,7 +65,8 @@ hooks can be proposed; a narrow goal — a LAN, 2–4 people.
   include Orbiter's MIT notice (see [CREDITS.md](CREDITS.md)).
 - MIT gives no rights to the name: OLC is an add-on "for Orbiter", not an official part.
 - If OLC ever needs to be built into the core (MIT), the author can relicense the code;
-  this must be agreed in advance when accepting third-party PRs.
+  this must be agreed in advance when accepting third-party PRs. But the core does not accept code written
+  with AI (decision 63), so this way is closed for the present OLC code.
 
 ## 5. Orbiter releases
 
