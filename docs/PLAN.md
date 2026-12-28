@@ -54,6 +54,37 @@ version of Orbiter (decision 1).
 Tasks 3.34–3.37 are opened by the main session once the release is out: it changes their status to
 `waiting`. Test builds (`rc`) do not count as the release.
 
+### A preliminary run on `2026-rc1` (2026-12-28)
+
+It does not close task 3.35: the checks are repeated on the release. Orbiter was built from `cc986191`
+(the `2026-rc1` tag). The server without graphics — Windows 11 x64, the clients — Windows 10 x64
+without graphics and Windows 11 ARM with graphics (Parallels, the network over Wi-Fi and NAT).
+
+| Check | Result |
+|---|---|
+| A bundle of two DeltaGliders: moving, two pauses, x10 (`OlcRigTest`, the `pair` action) | Shift 0.0000 m and turn 0.0000° on the server and both clients |
+| Docking and undocking | Repeated by both clients |
+| The recorded flight `Mojave to Edwards`, 330 s | Position error p50 0.7 mm, p99 1.8 and 2.5 mm (without the moment of connecting) |
+| Take-off and landing of a Shuttle-A on the Moon from the client's keyboard | Error in flight up to 5.5 mm; after the landing the vessel on the clients stands where it does on the server, within 12 mm |
+| Input: main and hover engines, rotation, the Prograde autopilot, gear, Ctrl+Alt+U | Reached the server and was carried out; 144 ms from the key to thrust on screen with `DisplayDelay` 0.1 s |
+| Flight director: pause, x10, x1, saving | Carried out, the second client followed |
+| Client exit | The server logged "client session ended" |
+| A client with another Orbiter build | The server refused: "Orbiter version mismatch" |
+| Sim time jumps of the client with graphics, the old base and `rc1` in the same conditions | The same: 2 on connecting, then none in 70 s |
+
+What we learned about the checks themselves:
+
+- in the `Mojave to Edwards` scenario the vessel falls through the runway (altitude 700 m) when the
+  recording ends: the rigs have no Earth terrain. The old base and `rc1` without OLC do the same. We
+  check landing on the Moon;
+- Orbiter looks for a flight recording by the scenario name and does not change time acceleration
+  during playback;
+- without the `Textures\Moon` folder the Moon scenario stops at the "Surface textures are missing for
+  Moon" window. The package script now creates an empty folder.
+
+Not checked: smoothness by eye, docking by people, a real computer with a graphics card, the server
+under Wine on this base.
+
 ## Work queue without Windows
 
 Tasks that are done and checked on a Mac while there are no test rigs. The AI agent in autonomous

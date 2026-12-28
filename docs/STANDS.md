@@ -293,6 +293,9 @@ At session start the plugin reads `Config\OlcRigTest.cfg`, one action per line:
 ; <sim time, s> nav <vessel> <NAV receiver> <channel>
 ; <sim time, s> xpdr <vessel> <channel>
 ; <sim time, s> shownav <vessel>
+; <sim time, s> pause <real seconds>
+; <sim time, s> warp <time acceleration>
+; <sim time, s> pair <vessel> <other vessel>
 60 create GL-NEW DeltaGlider Ref
 60 delete Ref
 90 delete GL-NEW
@@ -303,6 +306,9 @@ A new vessel takes the state of the existing one shifted by 200 m, so that they 
 by ImGui, and the rig scripts cannot click in it.
 `nav` and `xpdr` tune a NAV receiver (from 0) and the transponder, `shownav` writes the vessel's
 channels to the log: this checks that frequencies reach the other machines.
+`pause` pauses the session and resumes it after the given real time. `pair` writes to the log once
+per second, on pause too, where the second vessel is relative to the first one and how far this
+offset and attitude have gone from their initial values: a docked pair must stay at zero.
 The class must be installed, otherwise Orbiter terminates abnormally.
 
 Test scenarios need a `PRPLEVEL` line, otherwise vessels start with empty tanks.

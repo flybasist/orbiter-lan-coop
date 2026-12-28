@@ -9,6 +9,9 @@ Changes after `v0.1`. The protocol has not changed: the round 1 package works wi
 - **Orbiter base commit** — `cc986191` (check of 2026-12-28). The new Orbiter command line options
   (check of 2026-11-23) are described in `docs/ORBITER-INTERNALS.md`, section 15; the Map MFD crash
   fix (2026-12-01) does not touch OLC.
+- **Checked on `2026-rc1`** (2026-12-28): docking, landing, pause, warp and input work on the rigs, the
+  results are in `docs/PLAN.md`. The test package creates an empty `Textures\Moon` folder: without it
+  the Moon scenario stops at a window about textures.
 - **Core build on Linux in GitHub Actions:** the `linux` job builds `olc-core` and runs the tests.
 - **The OLC server without graphics under Wine** on Linux x86 is checked with docking (task 3.29).
 - **Clean client exit** (task 3.33): after `BYE`, `ClientLink::stop` reads and drops the incoming TCP

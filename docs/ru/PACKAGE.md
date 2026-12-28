@@ -10,7 +10,7 @@
 
 | Архив | Размер | Содержимое |
 |---|---|---|
-| `olc-1-orbiter.zip` | около 160 МБ | Orbiter базового коммита (x64) с D3D9Client, пустой каталог `Textures\Earth` |
+| `olc-1-orbiter.zip` | около 160 МБ | Orbiter базового коммита (x64) с D3D9Client, пустые каталоги `Textures\Earth` и `Textures\Moon` |
 | `olc-2-kernels.zip` | около 1,3 ГБ | Ядра SPICE (каталог `Kernels`) — без них Orbiter не стартует |
 | `olc-3-plugin.zip` | около 0,2 МБ | Плагин `OrbiterLanCoop.dll` (версия `0.1`), шаблон `Config\OrbiterLanCoop.cfg`, сценарии `Scenarios\OLC-test`, начальный `Orbiter.cfg` (включены D3D9Client и плагин, столкновения кораблей выключены), тексты лицензий OLC и сторонних компонентов плагина |
 

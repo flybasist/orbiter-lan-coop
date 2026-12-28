@@ -74,6 +74,7 @@ cmake --build --preset windows-x64-release
    ставятся отдельным пакетом. Без них D3D9Client при старте показывает окно «Surface textures
    are missing for Earth» и ждёт нажатия OK. Для проверок, где поверхность не важна, хватит
    пустого каталога `Textures\Earth`: окна не будет, Земля будет без текстуры.
+   Для сценариев на Луне так же нужен `Textures\Moon`.
 
 ## 5. Сборка плагина OLC
 

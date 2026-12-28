@@ -37,8 +37,8 @@ $skipFiles = @('Orbiter.cfg', 'imgui.ini', 'olc-trace.csv', 'OlcRigTest.dll', 'O
                'CMakeLists.txt', '*.lib')   # build leftovers of cmake --install
 robocopy $OrbiterDir $orb /E /NFL /NDL /NJH /NJS /XD $skipDirs 'OLC' 'OLC-test' /XF $skipFiles | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'robocopy failed for Orbiter' }
-# Earth textures are not shipped (docs/TEXTURES.md): an empty folder stops the "textures missing" window.
-New-Item -ItemType Directory -Force -Path (Join-Path $orb 'Textures\Earth') | Out-Null
+# Earth and Moon textures are not shipped (docs/TEXTURES.md): empty folders stop the "textures missing" window.
+New-Item -ItemType Directory -Force -Path (Join-Path $orb 'Textures\Earth'), (Join-Path $orb 'Textures\Moon') | Out-Null
 Pack $orb 'olc-1-orbiter.zip'
 
 # 2. Kernels.

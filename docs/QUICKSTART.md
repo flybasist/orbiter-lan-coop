@@ -74,6 +74,7 @@ What we found on the test rig:
    are installed as a separate package. Without them D3D9Client shows a "Surface textures
    are missing for Earth" window at start and waits for OK. For checks where the surface does not matter,
    an empty `Textures\Earth` folder is enough: there is no window, and Earth has no texture.
+   Scenarios on the Moon need `Textures\Moon` in the same way.
 
 ## 5. Building the OLC plugin
 

@@ -17,8 +17,16 @@
 //   <sim time, s> nav <vessel> <NAV receiver> <channel>
 //   <sim time, s> xpdr <vessel> <channel>
 //   <sim time, s> shownav <vessel>
+//   <sim time, s> pause <real seconds>
+//   <sim time, s> warp <time acceleration>
+//   <sim time, s> pair <vessel> <other vessel>
 // "nav" and "xpdr" tune a NAV receiver (from 0) and the transponder, as the pilot does in their MFD;
 // "shownav" writes the channels of the vessel to the log (frequencies are shared in NAV_STATE).
+// "pause" pauses the session and resumes it after the given real time.
+// "pair" watches where the other vessel is relative to the first one: once per real second, on pause
+// too, it writes to the log the offset (metres, axes of the first vessel) and how far the offset and
+// the relative attitude have gone from their values at the start of watching. A docked pair must stay
+// at zero. A new "pair" starts again.
 // "dock" brings the other vessel to the first one and docks them (mode 1), so the vessels may start
 // far apart; port numbers start from 0.
 // A created vessel takes the state of the existing vessel, shifted 200 m along x so that the
@@ -28,6 +36,7 @@
 #define ORBITER_MODULE
 #include "Orbitersdk.h"
 
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -39,14 +48,21 @@ namespace {
 // Offset of a created vessel from the vessel it is copied from, metres.
 constexpr double kCreateOffset = 200.0;
 
+// The timer runs on pause too, when Orbiter does not call clbkPreStep.
+constexpr UINT kTimerIntervalMs = 100;
+constexpr int kTicksPerLine = 10;  // "pair" writes one line per second
+
+void CALLBACK onTimer(HWND, UINT, UINT_PTR, DWORD);
+
 struct Action {
     double simTime = 0.0;
-    std::string command;  // create, delete, dock, undock, focus, nav, xpdr or shownav
+    std::string command;  // one of the commands listed at the top of the file
     std::string name;
     std::string className;  // create only
-    std::string nearVessel;  // create: vessel to copy; dock: the other vessel
+    std::string nearVessel;  // create: vessel to copy; dock, pair: the other vessel
     int port = 0;            // dock, undock: port of the vessel `name`
     int otherPort = 0;       // dock: port of the other vessel; nav, xpdr: the channel
+    double value = 0.0;      // pause: real seconds; warp: time acceleration
     bool done = false;
 };
 
@@ -65,7 +81,12 @@ public:
             }
             std::istringstream words(line);
             Action action;
-            words >> action.simTime >> action.command >> action.name;
+            words >> action.simTime >> action.command;
+            if (action.command == "pause" || action.command == "warp") {
+                words >> action.value;
+            } else {
+                words >> action.name;
+            }
             if (action.command == "create") {
                 words >> action.className >> action.nearVessel;
             }
@@ -73,6 +94,8 @@ public:
                 words >> action.port >> action.nearVessel >> action.otherPort;
             } else if (action.command == "undock") {
                 words >> action.port;
+            } else if (action.command == "pair") {
+                words >> action.nearVessel;
             } else if (action.command == "nav") {
                 words >> action.port >> action.otherPort;
             } else if (action.command == "xpdr") {
@@ -81,7 +104,9 @@ public:
             const bool known = action.command == "create" || action.command == "delete" ||
                                action.command == "dock" || action.command == "undock" ||
                                action.command == "focus" || action.command == "nav" ||
-                               action.command == "xpdr" || action.command == "shownav";
+                               action.command == "xpdr" || action.command == "shownav" ||
+                               action.command == "pause" || action.command == "warp" ||
+                               action.command == "pair";
             if (words.fail() || !known) {
                 oapiWriteLogV("OLC rig test: bad line '%s'", line.c_str());
                 continue;
@@ -89,6 +114,25 @@ public:
             actions_.push_back(action);
         }
         oapiWriteLogV("OLC rig test: %d action(s) loaded", static_cast<int>(actions_.size()));
+        resumeAt_ = 0;
+        pairFirst_.clear();
+        timer_ = SetTimer(nullptr, 0, kTimerIntervalMs, onTimer);
+    }
+
+    void clbkSimulationEnd() override {
+        KillTimer(nullptr, timer_);
+    }
+
+    // Called by the timer, on pause too.
+    void tick() {
+        if (resumeAt_ != 0 && GetTickCount64() >= resumeAt_) {
+            resumeAt_ = 0;
+            oapiSetPause(false);
+            oapiWriteLogV("OLC rig test: pause off");
+        }
+        if (!pairFirst_.empty()) {
+            watchPair();
+        }
     }
 
     void clbkPreStep(double simt, double simdt, double mjd) override {
@@ -109,6 +153,17 @@ public:
                 undock(action);
             } else if (action.command == "focus") {
                 focus(action);
+            } else if (action.command == "pause") {
+                resumeAt_ = GetTickCount64() + static_cast<ULONGLONG>(action.value * 1000.0);
+                oapiSetPause(true);
+                oapiWriteLogV("OLC rig test: pause on for %.0f s", action.value);
+            } else if (action.command == "warp") {
+                oapiSetTimeAcceleration(action.value);
+                oapiWriteLogV("OLC rig test: time acceleration x%g", action.value);
+            } else if (action.command == "pair") {
+                pairFirst_ = action.name;
+                pairSecond_ = action.nearVessel;
+                pairStarted_ = false;
             } else {
                 radio(action);
             }
@@ -197,10 +252,70 @@ private:
         }
     }
 
+    void watchPair() {
+        OBJHANDLE first = oapiGetVesselByName(&pairFirst_[0]);
+        OBJHANDLE second = oapiGetVesselByName(&pairSecond_[0]);
+        if (!first || !second) {
+            oapiWriteLogV("OLC rig test: pair: no vessel '%s' or '%s'", pairFirst_.c_str(),
+                          pairSecond_.c_str());
+            pairFirst_.clear();
+            return;
+        }
+        // Position and axes of the second vessel in the axes of the first one.
+        VECTOR3 firstPos, secondPos;
+        MATRIX3 firstRot, secondRot;
+        oapiGetGlobalPos(first, &firstPos);
+        oapiGetGlobalPos(second, &secondPos);
+        oapiGetRotationMatrix(first, &firstRot);
+        oapiGetRotationMatrix(second, &secondRot);
+        const VECTOR3 offset = tmul(firstRot, secondPos - firstPos);
+        VECTOR3 axes[3];
+        for (int i = 0; i < 3; i++) {
+            const VECTOR3 axis = _V(i == 0 ? 1.0 : 0.0, i == 1 ? 1.0 : 0.0, i == 2 ? 1.0 : 0.0);
+            axes[i] = tmul(firstRot, mul(secondRot, axis));
+        }
+        if (!pairStarted_) {
+            pairStarted_ = true;
+            pairOffset_ = offset;
+            std::copy(axes, axes + 3, pairAxes_);
+            pairMaxShift_ = 0.0;
+            pairMaxTurn_ = 0.0;
+            pairTicks_ = 0;
+        }
+        pairMaxShift_ = (std::max)(pairMaxShift_, length(offset - pairOffset_));
+        for (int i = 0; i < 3; i++) {
+            // For small turns the shift of a unit vector is the angle in radians.
+            pairMaxTurn_ = (std::max)(pairMaxTurn_, length(axes[i] - pairAxes_[i]) * DEG);
+        }
+        if (pairTicks_++ % kTicksPerLine == 0) {
+            oapiWriteLogV("OLC rig test: pair '%s' '%s'%s simt %.2f offset %.4f %.4f %.4f, "
+                          "max shift %.4f m, max turn %.4f deg", pairFirst_.c_str(),
+                          pairSecond_.c_str(), oapiGetPause() ? " PAUSED" : "", oapiGetSimTime(),
+                          offset.x, offset.y, offset.z, pairMaxShift_, pairMaxTurn_);
+        }
+    }
+
     std::vector<Action> actions_;
+    UINT_PTR timer_ = 0;
+    ULONGLONG resumeAt_ = 0;  // GetTickCount64 when "pause" ends, 0 - no pause of ours
+
+    std::string pairFirst_;  // empty - no pair is watched
+    std::string pairSecond_;
+    bool pairStarted_ = false;
+    VECTOR3 pairOffset_ = {};
+    VECTOR3 pairAxes_[3] = {};
+    double pairMaxShift_ = 0.0;
+    double pairMaxTurn_ = 0.0;
+    int pairTicks_ = 0;
 };
 
 RigTestModule* g_module = nullptr;
+
+void CALLBACK onTimer(HWND, UINT, UINT_PTR, DWORD) {
+    if (g_module) {
+        g_module->tick();
+    }
+}
 
 }  // namespace
 
