@@ -4,7 +4,7 @@
 
 This describes only what OLC relies on. It is not a full description of Orbiter.
 
-- **Base commit:** `cc9861910438347f57f55f2840b1043089d3b26f` (main, 2026-12-27).
+- **Base commit:** `d25b9d8ee93114e2ea1649aac8675239ba9721d8` (main, 2026-12-29).
   All references like `Src/Orbiter/Orbiter.cpp:1132` are paths and lines in this commit.
 - **Where to read:** a clone of `orbitersim/orbiter` (the owner's is `~/Documents/github/orbiter`).
   The clone is read-only: nothing is changed in it, it is only updated from GitHub.
@@ -545,6 +545,7 @@ get stuck on a random commit between releases. So the main project is checked re
 | 2026-12-27 | `bd82a723..bd82a723` | No new commits; no new tags or releases; #735: draft, updated 2026-12-24 | None | `bd82a723` |
 | 2026-12-28 | `bd82a723..bd82a723` | No new commits; no new tags or releases; #735: draft, updated 2026-12-24 | None | `bd82a723` |
 | 2026-12-28 | `bd82a723..cc986191` | A second check on the same day (the main session): 6 commits — `Body statevector refactoring (#738)` (`Body`, `Rigidbody`, `SuperVessel`, `Vessel`, `Psys` and others), a crash without a focus vessel (#761), the 2026 release preparation (#773, #723, #774), CI (#760). The `2026-rc1` tag is set on `cc986191`, but its packaging in GitHub Actions failed, there is no archive; #735: draft, updated 2026-12-24 | The map is affected: sections 3 and 5 are rewritten for the `S0` and `S1` buffers, line references recomputed. The SDK (`Orbitersdk/include`) did not change; by the code `DefSetStateEx`, landing and flying a bundle work as before, the rig check is task 3.35 | `cc986191` |
+| 2026-12-29 | `cc986191..d25b9d8e` | 5 commits: release CI (`release.yml`, #776, #777, #778, #779), `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` (#724), two lines in the Orbiter README; no new tags (`2026-rc1` exists); #735: draft, updated 2026-12-24 | None: code, SDK and the places on the map are untouched | `d25b9d8e` |
 
 ## 14. The plugin outside the frame: pause, windows, threads
 
