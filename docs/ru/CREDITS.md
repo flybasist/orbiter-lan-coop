@@ -9,7 +9,7 @@ orbiter-lan-coop распространяется под лицензией GPLv
 
 - **Что это:** заголовки и библиотеки для дополнений Orbiter (`Orbitersdk/include`,
   `orbiter.lib`, `Orbitersdk.lib`).
-- **Откуда:** https://github.com/orbitersim/orbiter, базовый коммит `d25b9d8e`.
+- **Откуда:** https://github.com/orbitersim/orbiter, базовый коммит `751567d5`.
 - **Условия:** MIT License, © Martin Schweiger. `Orbitersdk.lib` статическая, её код входит
   в DLL плагина. В `Orbitersdk.lib` собраны также Dear ImGui (MIT, © Omar Cornut) и ImPlot
   (MIT, © Evan Pezent). Тексты всех трёх лицензий лежат в `tools/package/THIRD-PARTY-NOTICES.txt`
