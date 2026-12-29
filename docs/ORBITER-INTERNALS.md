@@ -269,45 +269,22 @@ Important details:
 - A plugin's own DirectInput polling will most likely not get the device while the core's joystick
   is on (exclusive mode). Not checked.
 
-### If PR #735 is merged (draft, checked 2026-12-24)
+### PR #735 with the new input is closed (2026-12-29)
 
-PR orbitersim/orbiter#735 (TheGondos, "[Prototype] Support for multiple input controllers")
-changes input: DirectInput → SDL3, a graph of "action" nodes with a setup wizard, an action API
-for add-ons. It is still a draft, so OLC changes nothing. Reading of the diff as of 2026-12-24, commit
-`92af2540` (no line numbers: the code is not in the branch yet); the design is described in the PR's
-`Src/Orbiter/Input/Readme.md`:
+PR orbitersim/orbiter#735 (TheGondos, "[Prototype] Support for multiple input controllers") changed input:
+DirectInput → SDL3, a graph of "actions" for controllers, an action API for add-ons. The author closed it
+without merging: part of the rendering was made with the help of an LLM, which the Orbiter rules
+forbid (decision 63).
 
-- **The graph and the actions are for controllers only.** The keyboard is still handled by
-  `Orbiter.cpp`; the author puts moving it into the graph in the "far future". So the action API
-  **does not replace** the workaround for add-ons' held keys (section 23): it adds joystick
-  buttons and axes.
+Nothing changes for OLC: the Orbiter input stays as it is, and the workaround for add-ons' held keys
+(section 23) did not depend on the PR. The PR did not solve cockpit clicks. If a similar input is offered
+again, check:
 
-- **Action API:** `oapiRegisterActionGroup` / `oapiUnregisterActionGroup` (`OrbiterAPI.h`),
-  `VESSEL::SubscribeActionGroup` / `UnsubscribeActionGroup` (`VesselAPI.h`), example: HST.
-  An action reaches **only the vessel in focus on this machine**
-  (`InputController::SubscribeActionGroup` in `Src/Orbiter/Input/Controller.cpp`:
-  `vessel == currentVessel`).
-- **What the prototype lacks and OLC needs:** a way for the plugin to learn about the pilot's
-  action on the client and to trigger the same action on the right vessel on the host (not in
-  focus). Without it the action on the client changes the local copy, which the next host frame
-  overwrites, and the host never learns of it. This is a small addition to the PR's design, a
-  candidate for a request to its author (the owner decides).
-- **What breaks or changes in OLC:**
-  - single presses do not change: a plugin can still swallow a key through
-    `clbkProcessKeyboardBuffered` (`Orbiter::BroadcastBufferedKeyboardEvent` is the same as in main).
-    In `dcc927cd` the callback's result was ignored; the author restored the old behaviour in
-    `779b37c0`;
-  - `clbkProcessKeyboardImmediate` and the shared `simkstate` stay: OLC intercepts held keys as
-    before;
-  - controller buttons act directly on the vessel in focus (`g_focusobj`: thrust, autopilot and
-    RCS modes, trim; the `NodeKeyBinds` node calls `SendBufferedKey`), bypassing the plugin
-    callbacks. On the client such a press will not get into `KEY`: check on a rig;
-  - the joystick goes through SDL3 (`UserJoyInput`); check that `GetManualControlLevel` on the
-    client still sees the stick.
-- **Orbiter version:** OLC follows main, not the 2024 release ([ORBITER-VERSIONS.md](ORBITER-VERSIONS.md));
-  once the PR is merged the base moves at a sync, and there is no need to keep the old input for
-  2024. Passing actions means a new protocol message (group name, action number, value) and a
-  new protocol version.
+- whether an action reaches a vessel not in focus: in the prototype only the vessel in focus on this
+  machine got it, and the host would not learn about the pilot's action on the client;
+- whether the plugin callbacks are called: the controller buttons of the prototype acted on the vessel in
+  focus bypassing them, and such a press would not get into `KEY`;
+- whether `GetManualControlLevel` on the client sees the joystick.
 
 ### `oapiGetKeyState`
 
