@@ -1,9 +1,9 @@
 **English** · [Русский](ru/ORBITER-VERSIONS.md)
 
-# Orbiter 2016, 2024 and the OLC build
+# Orbiter 2016, 2024, 2026 and the OLC plugin
 
 For those who flew Orbiter 2016 and will now test OLC: what happened to Orbiter itself over these years,
-how our build differs from the familiar 2016 and what OLC is. Installation — [PACKAGE.md](PACKAGE.md),
+how the 2026 release differs from the familiar 2016 and what OLC is. Installation — [PACKAGE.md](PACKAGE.md),
 tests — [TEST-PROCEDURE.md](TEST-PROCEDURE.md).
 
 ## 1. Orbiter in short
@@ -18,18 +18,17 @@ University College London; Orbiter has long been used to teach the physics of fl
 | **2016** | August 2016 | Terrain of the Earth, the Moon and Mars, new planet textures. The last release by the author alone; closed source, 32 bits only |
 | Source opened | July 2021 | The author published the sources on GitHub under the free MIT license so that others could develop the project |
 | **2024** | 31 December 2024 | The first release built by the community: 64 bits, the D3D9 graphics client and XRSound sound included |
-| Development build | constantly | The newest code from GitHub, between releases. Our build is made on it |
+| **2026** | 29 December 2026 | The second community release. Planet textures and SPICE kernels included. **OLC works on it** |
 
-The developers do not announce the date of the next release in advance.
+## 2. How 2024 and 2026 differ from 2016
 
-## 2. How 2024 and our build differ from 2016
-
-| | Orbiter 2016 | Orbiter 2024 | The OLC build (round 1) |
+| | Orbiter 2016 | Orbiter 2024 | Orbiter 2026 with OLC (round 2) |
 |---|---|---|---|
-| Bits | 32 bits | 64 bits (32 also available) | 64 bits |
-| Graphics | Built-in DirectX 7; D3D9Client was installed separately | D3D9Client included | D3D9Client included and already on |
-| Earth, Moon, Mars textures | Included | No, taken from 2016 | No, taken from 2016 ([PACKAGE.md](PACKAGE.md), section 2, step 5) |
-| Planet ephemerides | Built in | Built in | SPICE kernels (the `olc-2-kernels.zip` archive, 1.3 GB): it does not start without them |
+| Bits | 32 bits | 64 bits (32 also available) | 64 bits (32 also available, but OLC does not work in it) |
+| Graphics | Built-in DirectX 7; D3D9Client was installed separately | D3D9Client included | D3D9Client included; switched on by the settings in the plugin archive |
+| Earth, Moon, Mars textures | Included | No, taken from 2016 | Included |
+| Planet ephemerides | Built in | Built in | SPICE kernels, included |
+| Archive size | about 2.4 GB | 0.4 GB without textures | 4.25 GB |
 | Stock vessels | DeltaGlider, Shuttle-A, Atlantis, ISS and others | The same | The same |
 | Add-ons | A huge choice over many years | Only those rebuilt for the new version | Only those rebuilt for the new version; not needed for the tests |
 | Code | Closed | Open (MIT) | Open (MIT), plus the OLC plugin (GPLv3) |
@@ -37,19 +36,18 @@ The developers do not announce the date of the next release in advance.
 What this means in practice:
 
 - **In look and controls** it is the same Orbiter: Launchpad, scenarios, MFDs, keys, DeltaGlider.
-- **Add-ons from 2016 most likely will not work in our build:** 32-bit modules do not load in a 64-bit
+- **Add-ons from 2016 most likely will not work:** 32-bit modules do not load in a 64-bit
   Orbiter. The tests do not need add-ons — only stock vessels (DeltaGlider, Shuttle-A) and the ISS.
-- **There is no need to remove Orbiter 2016.** Our build goes into a separate folder (for example `C:\OLC`)
-  and does not touch 2016. The planet textures can even be taken from the 2016 installation with one
-  settings line (PACKAGE.md).
-- **Why the development build and not the 2024 release:** its code is almost two years newer than 2024, and
-  OLC follows the main project. OLC is built and checked only on it; whether it works in the 2024 release
-  has not been checked. When the next Orbiter release comes out, OLC will move to it.
+- **There is no need to remove Orbiter 2016.** Orbiter 2026 goes into a separate folder (for example `C:\OLC`)
+  and does not touch 2016.
+- **Why 2026 and not 2024 or the newest code from GitHub:** it is an official release, it does not change from
+  day to day, and all participants have the same one. OLC has not been checked in 2024. The round 1 package
+  used a development build because the 2026 release did not exist yet.
 
 ## 3. What OLC is
 
 OLC (Orbiter LAN Co-op) is a plugin that lets several people fly in one shared Orbiter world from different
-computers on one local network. It goes into an ordinary Orbiter; Orbiter itself is not changed.
+computers on one local network. It goes into an ordinary official Orbiter; Orbiter itself is not changed.
 
 - **One computes, the others see.** One computer — the host — computes the physics of all vessels. The others
   get the world state from it and send it their pilot's commands. So everyone has the same world, and docking
@@ -59,6 +57,7 @@ computers on one local network. It goes into an ordinary Orbiter; Orbiter itself
 - **Everyone sees the mechanisms:** the gear, the nose cone, the navigation frequencies of the pilot's vessel.
 - **The flight director** sets a shared pause and time acceleration, saves the world and records the flight
   for a debrief.
+- **Up to eight people** in one world; six have been checked on the test computers.
 - **Local network only** — a classroom, cable or Wi-Fi. It does not work over the internet and is not meant to.
 
 There were attempts at an Orbiter multiplayer before: the best known is OMP (2006–2017), but it was never
@@ -73,6 +72,8 @@ finished, and in it everyone computed the physics of their own vessel. In OLC th
 | 17 November | The first checks on computers: the host's world on a client, connecting with one button |
 | 18 November | Every pilot's own vessel, docking, a server without graphics |
 | 19 November | The flight director, vessel mechanisms for everyone, a check of the code and documents, the test package — **version 0.1** |
+| 23 November – 28 December | A clean client exit, a server on Linux (Wine), a daily comparison with Orbiter, a run on a pre-release build of 2026 |
+| 30 December | OLC moved to the official Orbiter 2026: docking, landing on the Earth and the Moon, six players at once, a new test package — **version 0.2** |
 
 Everything is checked on test computers (virtual machines with Windows over a network). What only people can
 check is not checked: docking by hand, smoothness by eye, a real classroom network, different graphics cards.

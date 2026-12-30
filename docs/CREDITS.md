@@ -22,8 +22,8 @@ people's work and on what terms.
 - **Where from:** https://github.com/orbitersim/orbiter.
 - **Terms:** MIT License (the D3D9Client graphics client is GPLv3/LGPLv3). OLC does not
   link with it, it only runs inside it.
-- **In the repository:** no. **In the test package:** yes — `olc-1-orbiter.zip` (with Orbiter's
-  `LICENSE` file).
+- **In the repository:** no. **In the test package:** no — testers install
+  the official Orbiter 2026 archive (decision 65).
 
 ## SPICE kernels
 
@@ -31,5 +31,6 @@ people's work and on what terms.
   does not start without them.
 - **Where from:** the links in Orbiter's `COMPILE.md` (`cdn.openorbiter.space/spice/`), NASA/JPL data.
 - **Terms:** not stated on the Orbiter site; NASA/JPL data is usually free
-  ([TEXTURES.md](TEXTURES.md), section 3). Put into the package by the owner's decision (decision 50).
-- **In the repository:** no. **In the test package:** yes — `olc-2-kernels.zip`.
+  ([TEXTURES.md](TEXTURES.md), section 3).
+- **In the repository:** no. **In the test package:** no — they are inside the
+  official Orbiter 2026 archive.

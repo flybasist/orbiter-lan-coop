@@ -218,8 +218,8 @@ network. Orbiter is not run here.
 ## 9. Orbiter on test rigs
 
 - Orbiter is built **once** — on the machine with the `build` role — per [QUICKSTART.md](QUICKSTART.md).
-- The finished `install` folder is copied to the other machines together with the SPICE kernels (or the
-  test package is installed on them, [PACKAGE.md](PACKAGE.md)); planet textures are optional. Its path on
+- The finished `install` folder is copied to the other machines together with the SPICE kernels and the
+  `Textures` folder (or the official archive and the plugin are installed, [PACKAGE.md](PACKAGE.md)); without terrain there is no landing. Its path on
   each machine is the `orbiter` field in `stands.yaml`.
 - All machines have the same Orbiter build and the same set of add-ons: this is an OLC
   requirement (decision 17 in [DECISIONS.md](DECISIONS.md)).

@@ -1,15 +1,19 @@
 **English** · [Русский](ru/TEST-PROCEDURE.md)
 
-# Test procedure
+# Space test procedure
 
 For those who check OLC on real computers: who does what, which keys to press, what is checked,
 what result is expected and how to record the outcome so that the developers understand it.
-Installation — [PACKAGE.md](PACKAGE.md), controls — [PILOT-GUIDE.md](PILOT-GUIDE.md), how our build differs
-from Orbiter 2016 and what OLC is — [ORBITER-VERSIONS.md](ORBITER-VERSIONS.md).
+Installation — [PACKAGE.md](PACKAGE.md), controls — [PILOT-GUIDE.md](PILOT-GUIDE.md), how Orbiter 2026
+differs from Orbiter 2016 and what OLC is — [ORBITER-VERSIONS.md](ORBITER-VERSIONS.md).
 
-**Round 1 — stages 3, 4A and 5** (decisions 43, 44, 56–58). Package of 2026-11-19: Orbiter of the base
-commit `a7a3396e`, plugin `0.1`. All computers must have the same package: the host does not accept
-a client with another protocol version (section 7).
+**Round 2** (decisions 62 and 65): the official Orbiter 2026 and the plugin `0.2`. All computers must
+have the same Orbiter: the host does not accept a client with another version (section 7). The round 1
+package does not connect to this one.
+
+**First — the computer check** ([PC-CHECK.md](PC-CHECK.md)): the picture, the frame rate, the link
+between two computers. It is separate because it needs no flying skills. Here is what needs
+pilots.
 
 ## 1. What is checked
 
@@ -17,6 +21,7 @@ The main thing — **can two people on two computers meet in orbit and dock**, a
 same for both. Along the way — what the developers cannot check themselves: smoothness of motion by
 eye, response to keys, work over the real classroom network. In the second part — the flight
 director mode: shared pause and time acceleration, saving the world and recording the flight for a debrief.
+In the third — flights over the Moon, two together and a squadron of up to six vessels.
 
 ## 2. Who is needed
 
@@ -27,15 +32,14 @@ director mode: shared pause and time acceleration, saving the world and recordin
 | **Pilot 2** | At computer 2 | Connects (`client`) and flies `GL-02` |
 
 The minimum is two computers and two people: the FD can be one of the pilots. If there are more
-pairs, each pair goes through the tests separately, with its own server.
+pairs, each pair goes through tests T1–T13 separately, with its own server. Everyone flies together in T14.
 
 ## 3. Preparation (before the lesson)
 
 1. **Network.** Both computers are on one local network: preferably by cable through one switch or
    router. Wi-Fi works too (see item 5).
-2. **Installation.** On both computers — the package as in [PACKAGE.md](PACKAGE.md), section 2, into
-   a folder without spaces, for example `C:\OLC`. On the first start Windows asks about the
-   firewall — allow access on **private** networks.
+2. **Installation and the computer check.** On both computers — [PACKAGE.md](PACKAGE.md), section 2, into
+   a folder without spaces, for example `C:\OLC`, then [PC-CHECK.md](PC-CHECK.md), including C7.
 3. **Address of computer 1.** On computer 1: `Win+R` → `cmd` → `ipconfig`; the "IPv4 Address" line,
    for example `192.168.1.10`. Write it into the form.
 4. **OLC settings.** In the Launchpad: the "Extra" tab → "OLC - LAN co-op" → "Edit".
@@ -186,7 +190,45 @@ after the start — `autosave.scn`.
 
 **Expected:** in the recording the vessels move as they did in the lesson.
 
-### T12. Extra (if there is time)
+### T12. The Moon, two together
+
+The scenario `OLC-test` → `Two Shuttle-A Moon`: two Shuttle-A at the Brighton Beach base. SH-03 (pad 2,
+with 120 t of payload) is flown by pilot 1, SH-04 (pad 4, empty) by pilot 2. The keys are the same as in T2, but
+the Moon has no air: only the hover engines hold the vessel.
+
+| Who | What they do |
+|---|---|
+| Pilot 2 | "Connect", F3 → `SH-04` |
+| Pilot 2 | Holds `Num 0` until the vessel lifts off, then releases it. Height 20–50 m |
+| Pilot 2 | Lowers the thrust little by little with `Num .` and lands. Speed at the surface — below 2 m/s |
+| Pilot 1 | Watches `SH-04` from outside (F3 → `SH-04`), then takes off and lands too |
+
+**Expected:** both see the take-off and the landing the same way; after landing the vessel stands still, does not
+shake and does not sink. `SH-03` with its payload is heavy and climbs more slowly. Write it down if the other
+pilot's vessel hangs above the surface or is sunk into it.
+
+### T13. Time acceleration on the Moon (if there is an FD)
+
+Both vessels stand on their pads. The FD (T10) sets x10 for 30 seconds and returns to x1.
+
+**Expected:** everyone's vessels stayed on their pads.
+
+### T14. Squadron
+
+Three to six people. The scenario `OLC-test` → `Shuttle-A squadron Moon`: six empty Shuttle-A on
+all six pads.
+
+1. Computer 1 starts the scenario and flies `SH-01`.
+2. The others connect **one by one**, each with their own name, and take a free vessel: F3 →
+   `SH-02` … `SH-06`.
+3. On the FD's command they take off in turn, 10 seconds apart, and hover at 50–100 m.
+4. All together they fly to the other side of the base and land.
+
+**Expected:** everyone sees all the vessels, nobody took someone else's, the motion is smooth with six
+players too. Write down the number of players and who got it worse. The server does not accept more than
+eight players (`MaxPlayers` in `Config\OrbiterLanCoop.cfg`).
+
+### T15. Extra (if there is time)
 
 - `Station approach`: one pilot (on computer 1 or 2) approaches the ISS station and docks.
 - `Two DG 3 km`: the vessels are 3 km apart, close in and dock — long, needs orbital rendezvous
@@ -211,13 +253,13 @@ Copy and fill in. Mark: **yes** — worked as expected, **no** — did not work,
 with a remark (describe it).
 
 ```text
-OLC TEST, ROUND 1 (stages 3, 4A, 5; plugin 0.1)
+SPACE TESTS, ROUND 2 (OLC 0.2, Orbiter 2026)
 Date and place:
 FD:                     Pilot 1:                 Pilot 2:
 Computer 1: Windows __, graphics card __________, IP __________
 Computer 2: Windows __, graphics card __________
 Network: cable / Wi-Fi (StateRate __, DisplayDelay __)
-Earth textures: yes / no
+Computer check (PC-CHECK) passed: yes / no
 
 T1 Connecting ............. yes / no / partly  Waited: __ s
 T2 Own vessel, pilot 1 .... yes / no / partly  What did not work:
@@ -235,7 +277,11 @@ T10 FD: acceleration ...... yes / no / partly
 T10 FD: save .............. yes / no / partly
 T10 FD: player summary .... yes / no / partly
 T11 Flight recording ...... yes / no / partly
-T12 Extra ................. yes / no / partly / not done
+T12 Moon: take-off ........ yes / no / partly
+T12 Moon: landing ......... yes / no / partly
+T13 Acceleration on Moon .. yes / no / partly / not done
+T14 Squadron .............. yes / no / partly / not done  Players: __
+T15 Extra ................. yes / no / partly / not done
 
 Remarks (what was done, what was seen, what was expected):
 
@@ -247,9 +293,9 @@ What was good / what was awkward:
 | What you see | What to do |
 |---|---|
 | "Connect" does nothing for a long time, then "Not connected" | Check the address and the port; allow Orbiter in the firewall (private network); computer 1 must already be in a scenario |
-| "Not connected: rejected by host: ... version ..." | The computers have different package versions — install the same one |
+| "Not connected: rejected by host: ... version ..." | The computers have different versions of Orbiter or the plugin — install the same package |
 | "Not connected: rejected by host: no free player slots" | The player limit is reached (`MaxPlayers` on computer 1) |
-| The Earth is grey | No Earth textures — this is fine for the tests ([PACKAGE.md](PACKAGE.md), section 2, step 5) |
+| The Earth or the Moon is grey and smooth, a vessel falls through the runway | The `Textures` folder of the Orbiter archive is missing: unpack the archive again ([PACKAGE.md](PACKAGE.md), section 2, step 3) |
 | The other vessel twitches over Wi-Fi | Set `StateRate = 30`, `DisplayDelay = 0.1` (section 3, item 5) |
 | Time acceleration goes back to x1 for everybody at once | `C:\OLC\Orbiter.cfg` on all computers must have the line `VesselCollision = FALSE` (the package has it): otherwise Orbiter itself drops the acceleration while vessels are close |
 | Pause and acceleration do not work for the FD, no "flight director" message | The FD name must match the `Director` line on computer 1 (section 3, item 4) |

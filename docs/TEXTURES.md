@@ -7,6 +7,11 @@ they are, what license they carry, and what may go into the archive for the test
 collected on 2026-11-18 from open pages; the Orbiter forum pages return 403 to the agent, so
 **the licenses of the texture packs are not confirmed** (see section 3).
 
+> **With the Orbiter 2026 release (2026-12-29) textures no longer have to be found separately:** the
+> official archive already has the Earth, the Moon and Mars with terrain (2.6 GB) and the SPICE kernels.
+> Testers install it as it is ([PACKAGE.md](PACKAGE.md), decision 65). Below is the research of 2026-11-18;
+> it explains why we do not repack Orbiter ourselves: the license of the textures is not confirmed.
+
 ## 1. What the tests need
 
 The tests (task 3.7) are the approach and docking of two DeltaGlider in orbit. They need:
@@ -63,3 +68,4 @@ Orbiter directory, layers are installed independently (keep the original file).
    testers (Earth without texture, `QUICKSTART.md`, section 4).
 
 The decision (Q10, decision 50): option B — the SPICE kernels in the archive, Earth textures by a link to Orbiter 2016.
+It applied to round 1; since round 2 — decision 65: the official Orbiter 2026 archive by a link.

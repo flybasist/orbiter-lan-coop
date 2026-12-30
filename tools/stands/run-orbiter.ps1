@@ -26,6 +26,9 @@
 #                                                    of "instances") limits a step to one copy:
 #                                                    without it key and close go to the first
 #                                                    simulation window found
+#       { "at": 95, "mouse": [300, 200] }            - left click at a point of the screen (for Orbiter's
+#                                                    own in-flight windows, which UI Automation
+#                                                    does not see); same units as "window"
 #     ],
 #     "timeout": 120             - after how many seconds to close instances that did not exit by themselves
 #   }
@@ -83,6 +86,10 @@ public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint d
 public struct INPUT { public uint type; public KEYBDINPUT ki; public long padding; }
 [DllImport("user32.dll", SetLastError = true)]
 public static extern uint SendInput(uint count, INPUT[] inputs, int size);
+[DllImport("user32.dll")]
+public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")]
+public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, IntPtr extra);
 // Presses (up = false) or releases a key by its scan code, as a real keyboard would.
 public static void Key(ushort scan, bool up) {
     INPUT[] input = new INPUT[1];
@@ -124,6 +131,16 @@ function Invoke-UiStep($step, $processIds) {
         [array]::Reverse($scans)
         foreach ($scan in $scans) { [Olc.Win32]::Key($scan, $true) }
         Write-Log "ui: held key $($step.key) for $($step.seconds) s"
+        return
+    }
+    if ($step.mouse) {
+        # Orbiter polls the mouse once per frame: give it time to see the move and the press.
+        [Olc.Win32]::SetCursorPos([int]$step.mouse[0], [int]$step.mouse[1]) | Out-Null
+        Start-Sleep -Milliseconds 300
+        [Olc.Win32]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)  # MOUSEEVENTF_LEFTDOWN
+        Start-Sleep -Milliseconds 150
+        [Olc.Win32]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)  # MOUSEEVENTF_LEFTUP
+        Write-Log "ui: mouse click at $($step.mouse -join ',')"
         return
     }
     if ($step.close) {

@@ -13,14 +13,15 @@ OLC — плагин для космосимулятора Orbiter, которы
 | Файл | О чём |
 |---|---|
 | [QUICKSTART.md](QUICKSTART.md) | Подготовка окружения разработчика и сборка Orbiter из исходников |
-| [PILOT-GUIDE.md](PILOT-GUIDE.md) | Памятка пилоту: проверка стыковки двух кораблей, сценарии и управление |
+| [PILOT-GUIDE.md](PILOT-GUIDE.md) | Памятка пилоту: сценарии, управление, стыковка, Луна, руководитель полётов |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Как устроен плагин и почему сделано именно так |
 | [PROTOCOL.md](PROTOCOL.md) | Сетевой протокол версии 7: каналы, сообщения, поля |
 | [PLAN.md](PLAN.md) | Этапы работ, критерии прототипа, стенды |
 | [TEXTURES.md](TEXTURES.md) | Откуда берут текстуры и ядра, размеры, лицензии и состав архива испытаний |
-| [PACKAGE.md](PACKAGE.md) | Пакет испытаний: состав архивов, установка, сборка |
+| [PACKAGE.md](PACKAGE.md) | Пакет испытаний: что скачать, установка, частые ошибки, сборка архива |
+| [PC-CHECK.md](PC-CHECK.md) | Проверка компьютера: картинка, частота кадров, связь двух машин; знать Orbiter не нужно |
 | [ORBITER-VERSIONS.md](ORBITER-VERSIONS.md) | Orbiter 2016, 2024 и сборка OLC: что изменилось, что такое OLC и его история — для испытателей |
-| [TEST-PROCEDURE.md](TEST-PROCEDURE.md) | Методика испытаний людьми: роли, что нажимать, что ожидаем, бланк отчёта |
+| [TEST-PROCEDURE.md](TEST-PROCEDURE.md) | Методика космических испытаний людьми: роли, что нажимать, что ожидаем, бланк отчёта |
 | [SMOOTHING.md](SMOOTHING.md) | Сглаживание движения: частота состояний, задержка буфера и способ интерполяции по результатам модели |
 | [RESEARCH.md](RESEARCH.md) | Исследование: Orbiter, прошлые попытки, Linux и macOS, лицензии, релизы |
 | [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md) | Карта ядра Orbiter: то, на что опирается плагин, со ссылками на код |
@@ -53,10 +54,10 @@ OLC — плагин для космосимулятора Orbiter, которы
 | `tools/smoothing/` | Модель сглаживания `olc-smoothing`: имитирует пакеты хоста с задержкой и потерями и сравнивает способы восстановления движения на клиенте; `run-grid.sh` прогоняет её по сетке параметров. От Orbiter не зависит. Выводы — `SMOOTHING.md`. |
 | `tools/netcheck/` | Утилита `olc-netcheck`: проверка сети между двумя машинами на сетевом ядре OLC — рукопожатие по TCP, `PING`/`PONG` по UDP, потери и задержка. Как пользоваться — `STANDS.md`, раздел 10. |
 | `tools/doccheck/` | Проверка `olc-doccheck`: у каждого документа есть версия на втором языке и структура пары совпадает (заголовки, таблицы, блоки кода). Запускается в CI. |
-| `tools/scenarios/` | Сценарии для проверки стыковки людьми (`Station approach`, `Two DG 20 m`, `Two DG 3 km`) и дополнительный `Two Shuttle-A Moon`; копируются в `Scenarios\OLC-test` хоста. Описание — `PILOT-GUIDE.md`. |
+| `tools/scenarios/` | Сценарии для проверки стыковки людьми (`Station approach`, `Two DG 20 m`, `Two DG 3 km`) и на Луне (`Two Shuttle-A Moon`, `Shuttle-A squadron Moon` — до шести пилотов); копируются в `Scenarios\OLC-test` хоста. Описание — `PILOT-GUIDE.md`. |
 | `tools/rigtest/` | Вспомогательный плагин `OlcRigTest.dll` для стендов, не часть OLC: создаёт, удаляет и стыкует корабли и переводит фокус по расписанию из `Config\OlcRigTest.cfg`. Как пользоваться — `STANDS.md`, раздел 11. |
 | `tools/stands/` | Скрипты для Windows-стенда: `setup-windows.ps1` — подготовка к сборке Orbiter и OLC (Git, Visual Studio, DirectX SDK, брандмауэр); `setup-autologon.ps1` — автовход пользователя (пароль вводит владелец); `register-run-task.ps1` и `run-orbiter.ps1` — запуск Orbiter на видимом рабочем столе по команде из SSH, снимки экрана и нажатия в окнах (Launchpad, диалог OLC); `console-send.ps1` — команды консоли Orbiter без графики (пауза, ускорение). Схема стендов — `STANDS.md`. |
-| `tools/package/` | Скрипт `make-package.ps1` собирает архивы пакета испытаний из готовой установки Orbiter ([PACKAGE.md](PACKAGE.md)). |
+| `tools/package/` | Скрипт `make-package.sh` собирает архив плагина `olc-plugin-<версия>.zip`, который распаковывают поверх официального Orbiter 2026 ([PACKAGE.md](PACKAGE.md)). |
 
 Исходный код Orbiter в этот репозиторий не входит. Для чтения используется отдельный клон
 `orbitersim/orbiter` (у владельца — `~/Documents/github/orbiter`), см. «Условия» ниже.

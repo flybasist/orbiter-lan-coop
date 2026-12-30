@@ -14,14 +14,15 @@ and what is next — `PLAN.md` and `CHANGELOG.md`.
 | File | What it covers |
 |---|---|
 | [QUICKSTART.md](QUICKSTART.md) | Setting up a developer environment and building Orbiter from source |
-| [PILOT-GUIDE.md](PILOT-GUIDE.md) | Pilot guide: checking the docking of two vessels, scenarios and controls |
+| [PILOT-GUIDE.md](PILOT-GUIDE.md) | Pilot guide: scenarios, controls, docking, the Moon, the flight director |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the plugin is built and why it is done this way |
 | [PROTOCOL.md](PROTOCOL.md) | Network protocol version 7: channels, messages, fields |
 | [PLAN.md](PLAN.md) | Work stages, prototype criteria, test rigs |
 | [TEXTURES.md](TEXTURES.md) | Where textures and kernels come from, sizes, licenses and the contents of the test archive |
-| [PACKAGE.md](PACKAGE.md) | The test package: archive contents, installation, how to build |
+| [PACKAGE.md](PACKAGE.md) | The test package: what to download, installation, common errors, building the archive |
+| [PC-CHECK.md](PC-CHECK.md) | Computer check: the picture, the frame rate, the link between two machines; no knowledge of Orbiter needed |
 | [ORBITER-VERSIONS.md](ORBITER-VERSIONS.md) | Orbiter 2016, 2024 and the OLC build: what changed, what OLC is and its history — for testers |
-| [TEST-PROCEDURE.md](TEST-PROCEDURE.md) | The procedure of tests by people: roles, what to press, what is expected, the report form |
+| [TEST-PROCEDURE.md](TEST-PROCEDURE.md) | The procedure of space tests by people: roles, what to press, what is expected, the report form |
 | [SMOOTHING.md](SMOOTHING.md) | Motion smoothing: state rate, buffer delay and interpolation method based on the model results |
 | [RESEARCH.md](RESEARCH.md) | Research: Orbiter, past attempts, Linux and macOS, licenses, releases |
 | [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md) | Map of the Orbiter core: what the plugin relies on, with references to the code |
@@ -54,10 +55,10 @@ Do not rescan the whole repository: the map below is enough.
 | `tools/smoothing/` | The `olc-smoothing` smoothing model: simulates host packets with delay and loss and compares ways of reconstructing motion on the client; `run-grid.sh` runs it over a parameter grid. Does not depend on Orbiter. Conclusions — `SMOOTHING.md`. |
 | `tools/netcheck/` | The `olc-netcheck` utility: a network check between two machines on the OLC network core — TCP handshake, UDP `PING`/`PONG`, loss and delay. How to use it — `STANDS.md`, section 10. |
 | `tools/doccheck/` | The `olc-doccheck` check: every document has a version in the other language and the structure of the pair matches (headings, tables, code blocks). Runs in CI. |
-| `tools/scenarios/` | Scenarios for the docking check by people (`Station approach`, `Two DG 20 m`, `Two DG 3 km`) and the extra `Two Shuttle-A Moon`; copy them to `Scenarios\OLC-test` on the host. Described in `PILOT-GUIDE.md`. |
+| `tools/scenarios/` | Scenarios for the docking check by people (`Station approach`, `Two DG 20 m`, `Two DG 3 km`) and on the Moon (`Two Shuttle-A Moon`, `Shuttle-A squadron Moon` — up to six pilots); copy them to `Scenarios\OLC-test` on the host. Described in `PILOT-GUIDE.md`. |
 | `tools/rigtest/` | The helper plugin `OlcRigTest.dll` for test rigs, not part of OLC: creates, deletes and docks vessels and moves the focus on a schedule from `Config\OlcRigTest.cfg`. How to use it — `STANDS.md`, section 11. |
 | `tools/stands/` | Scripts for a Windows test rig: `setup-windows.ps1` — preparation for building Orbiter and OLC (Git, Visual Studio, DirectX SDK, firewall); `setup-autologon.ps1` — automatic sign-in of the user (the owner types the password); `register-run-task.ps1` and `run-orbiter.ps1` — starting Orbiter on the visible desktop on a command from SSH, with screenshots and presses in windows (Launchpad, the OLC dialog); `console-send.ps1` — console commands for Orbiter without graphics (pause, time acceleration). Test rig layout — `STANDS.md`. |
-| `tools/package/` | The `make-package.ps1` script builds the test package archives from a ready Orbiter installation ([PACKAGE.md](PACKAGE.md)). |
+| `tools/package/` | The `make-package.sh` script builds the plugin archive `olc-plugin-<version>.zip`, which is unpacked over the official Orbiter 2026 ([PACKAGE.md](PACKAGE.md)). |
 
 The Orbiter source code is not part of this repository. A separate clone of
 `orbitersim/orbiter` is used for reading (the owner's is `~/Documents/github/orbiter`), see "Conditions" below.

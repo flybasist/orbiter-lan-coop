@@ -1,15 +1,15 @@
 **English** · [Русский](ru/PILOT-GUIDE.md)
 
-# Pilot guide: docking check
+# Pilot guide
 
-For people who check OLC (round 1, plugin `0.1`): two pilots on two computers in one network, each
-flying their own DeltaGlider, then both dock; the flight director sets a shared pause and time
+For people who check OLC (round 2, plugin `0.2`, Orbiter 2026): two pilots on two computers in one
+network, each flying their own DeltaGlider, then both dock, and on the Moon they fly the Shuttle-A; the flight director sets a shared pause and time
 acceleration and records the flight (section 5). This is a prototype check: if something is wrong, write down what you
 did and what you saw.
 
 ## 1. Preparation
 
-Installation — the ready package as in [PACKAGE.md](PACKAGE.md) (building from source — [QUICKSTART.md](QUICKSTART.md), sections 5 and 6), the order of the tests — [TEST-PROCEDURE.md](TEST-PROCEDURE.md). In short:
+Installation — the ready package as in [PACKAGE.md](PACKAGE.md) (building from source — [QUICKSTART.md](QUICKSTART.md), sections 5 and 6), the computer check — [PC-CHECK.md](PC-CHECK.md), the order of the tests — [TEST-PROCEDURE.md](TEST-PROCEDURE.md). In short:
 
 1. `OrbiterLanCoop.dll` is in `Modules\Plugin` on both computers, and the plugin is enabled.
 2. The check scenarios are in `Scenarios\OLC-test` (in the package they are already there; when building from source copy them from `tools/scenarios/`).
@@ -23,10 +23,12 @@ Installation — the ready package as in [PACKAGE.md](PACKAGE.md) (building from
 | `Station approach` | The ISS and a DeltaGlider 150 m from it on the same orbit | Approach the station and dock |
 | `Two DG 20 m` | Two DeltaGliders 20 m apart | Dock nose to nose |
 | `Two DG 3 km` | Two DeltaGliders 3 km apart, the second on a slightly different orbit (the numbers are an estimate) | Close in with RCS and dock |
-| `Two Shuttle-A Moon` | Two Shuttle-A at the Brighton Beach lunar base: SH-03 (host, with payload) and SH-04 (client) | Take off and land on the Moon together; without Moon textures — the textures window, press OK |
+| `Two Shuttle-A Moon` | Two Shuttle-A at the Brighton Beach lunar base: SH-03 (host, with payload) and SH-04 (client) | Take off and land on the Moon together |
+| `Shuttle-A squadron Moon` | Six empty Shuttle-A on all six pads of Brighton Beach: SH-01 (host), SH-02…SH-06 (clients) | Take off and land as a group, up to six pilots |
 
 By default the host flies the vessel `GL-01` — it is the host's vessel. The client gets its own vessel
-by switching the focus (F3) to a free one: in the scenarios with two DeltaGliders it is `GL-02`.
+by switching the focus (F3) to a free one: in the scenarios with two DeltaGliders it is `GL-02`. On the Moon
+the host flies `SH-03` (two together) or `SH-01` (squadron).
 
 ## 3. Controls
 
@@ -41,6 +43,7 @@ same on the host and the client). What to know about OLC:
 | Autopilots | As in Orbiter: `[` — Prograde, `]` — Retrograde, Num 5 — kill rotation |
 | Open the DeltaGlider's nose docking port | K (without it no docking happens) |
 | Undock | Ctrl+D |
+| Take-off and landing on the Moon (Shuttle-A) | Num 0 — more hover thrust, Num . — less; the thrust stays when the key is released |
 | Camera | Works as usual |
 | Mechanisms (gear `G`, cone `K`) and NAV frequencies | All participants see them: the pilot's vessel is in the same state for them |
 

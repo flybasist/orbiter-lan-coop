@@ -87,8 +87,18 @@ What we learned about the official archive:
 - landing needs the terrain: without it the vessel fell through the Edwards runway (the run of 2026-12-28).
 
 Noticed: on the client with graphics the time jumped by 0.1 s and back once in a 6 minute flight (the
-`TimeSyncThreshold` is 0.1 s); we did not look for the cause. The 2026 release was not checked without
-textures: the run of 2026-12-28 had no Earth terrain, and the Orbiter code has not changed since.
+`TimeSyncThreshold` is 0.1 s); we did not look for the cause. We do not check
+work without textures: the official archive has them, people will not have such an installation (the owner, 2026-12-30).
+
+**Six players and the plugin `0.2` (2026-12-30).** The scenario `Shuttle-A squadron Moon`: the server flew SH-01
+(Windows 11 x64), five clients flew SH-02…SH-06 (three copies without graphics on Windows 10 x64, two with a picture
+on Windows 11 ARM). All took their vessels, SH-02 and SH-03 took off. The position of SH-02 on the five clients
+differed from the server by 0.6 mm (p50), 1.14 mm (p99), 1.58 mm (maximum); no bad or rejected packets. Not checked: six
+separate machines, a group landing, a flight longer than two minutes.
+
+**The round 2 package (2026-12-30).** The official archive and `olc-plugin-0.2.zip` were unpacked into an empty folder on
+Windows 11 ARM; connecting and items C1–C6 of `PC-CHECK.md` were done. The plugin was built on the rig with the release
+SDK: GitHub Actions builds were stuck in the queue that evening.
 
 Not checked: smoothness by eye, docking by people, a real computer with a graphics card, the server
 under Wine on this base.
@@ -394,7 +404,7 @@ reaches a vessel on the host"; [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md), sec
 | 3.34 | Pin the base commit to the Orbiter 2026 release tag (decision 62): CI, documents, the check procedure — section 13 of `ORBITER-INTERNALS.md` | Mac, CI | CI is green on the tag's commit; the check only watches `main` and reports, it does not move the base | done (2026-12-30): base pinned to tag `2026` (`df8e7281`), CI green on `dev-0.2`, the check does not move the base (section 13) |
 | 3.35 | Repeat the rig checks on the release base. First — a docked bundle on the client, moving and paused: in `84a4c7d8` (#738) the core stores vessel states in a new way; by the code everything should work as before | Rigs | The bundle does not come apart; docking, landing, pause, warp, input and client exit work as on the previous base | done (2026-12-30): all checks passed on the official archive, results in "A run on the Orbiter 2026 release" |
 | 3.36 | Check the official release archive: x64, D3D9Client, SPICE kernels, loading of our plugin | Rigs | An answer whether the testers install the official Orbiter or our build; `PACKAGE.md` updated | done (2026-12-30): the testers install the official archive, our Orbiter build is not shipped; `PACKAGE.md` is rewritten in 3.37 together with the package |
-| 3.37 | Update the test procedure, the pilot guide, the installation and the PDFs; build the round 2 package in a separate folder (the round 1 package stays as it is) | Mac, rigs | An installation from scratch by the documents works on a clean rig | stop: the owner confirms what goes into the package; done by the main session |
+| 3.37 | Update the test procedure, the pilot guide, the installation and the PDFs; build the round 2 package in a separate folder (the round 1 package stays as it is) | Mac, rigs | An installation from scratch by the documents works on a clean rig | done (2026-12-30): the package is built, an installation from scratch works; waits for the owner's review (3.39) |
 | 3.38 | Check OLC on a real computer with Windows 10 or 11 and a graphics card (one built into the processor is enough) on the available build: on the Orbiter 2026 release, and before it on the base commit, after a run on the rigs. After the release repeat it briefly on the round 2 package. It does not delay the handover to the club | The owner's computer | Installation, graphics and docking by the procedure work | stop: the owner is needed — a Windows computer |
 | 3.39 | Merge the branch into `main`, set the tag (`v0.2` or `v0.3`), hand the round 2 package to the club for the January tests (decisions 59, 60) | The owner | The club has the package | stop: done by the owner; after 3.37 |
 | 3.40 | From the club's feedback and the hardware check decide where OLC goes and write the questions to the Orbiter community | The owner, the main session | A decision in `DECISIONS.md`, the owner has the list of questions | waits for people; after 3.39 |

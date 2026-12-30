@@ -7,6 +7,13 @@
 Changes after `v0.1`. The protocol has not changed, but the Orbiter version has: a host from this branch
 refuses the round 1 package ("Orbiter version mismatch").
 
+- **Plugin version `0.2`.**
+- **The round 2 package** (decision 65): the official Orbiter 2026 and one archive, `olc-plugin-0.2.zip`. It is
+  built by `tools/package/make-package.sh`; the old `make-package.ps1` with three archives is removed.
+- **Documents for testers** are updated for Orbiter 2026; the computer check is now separate,
+  `docs/PC-CHECK.md`, and the procedure has the Moon and the squadron.
+- **Scenario** `tools/scenarios/Shuttle-A squadron Moon.scn` — six Shuttle-A on all the pads of Brighton Beach.
+  The settings in the package have `MaxPlayers = 8` (the default in the code is still 4).
 - **Orbiter base commit** — `df8e7281`, the release tag `2026` (pinned 2026-12-30, decision 62; the
   daily check no longer moves it). Before: `cc986191` (check of 2026-12-28). The new Orbiter command line options
   (check of 2026-11-23) are described in `docs/ORBITER-INTERNALS.md`, section 15; the Map MFD crash
