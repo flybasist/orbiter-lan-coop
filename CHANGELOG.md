@@ -4,12 +4,15 @@
 
 ## Unreleased (branch `dev-0.2`)
 
-Changes after `v0.1`. The protocol has not changed: the round 1 package works with a host from this branch.
+Changes after `v0.1`. The protocol has not changed, but the Orbiter version has: a host from this branch
+refuses the round 1 package ("Orbiter version mismatch").
 
 - **Orbiter base commit** — `df8e7281`, the release tag `2026` (pinned 2026-12-30, decision 62; the
   daily check no longer moves it). Before: `cc986191` (check of 2026-12-28). The new Orbiter command line options
   (check of 2026-11-23) are described in `docs/ORBITER-INTERNALS.md`, section 15; the Map MFD crash
   fix (2026-12-01) does not touch OLC.
+- **Checked on the Orbiter 2026 release** (2026-12-30): with the official Orbiter archive docking, landing
+  on the Earth and the Moon, pause, warp, input and an installation from scratch work; the results are in `docs/PLAN.md`.
 - **Checked on `2026-rc1`** (2026-12-28): docking, landing, pause, warp and input work on the rigs, the
   results are in `docs/PLAN.md`. The test package creates an empty `Textures\Moon` folder: without it
   the Moon scenario stops at a window about textures.

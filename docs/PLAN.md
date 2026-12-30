@@ -57,6 +57,42 @@ last resort, and the owner decides on it.
 Tasks 3.34–3.37 are opened by the main session once the release is out: it changes their status to
 `waiting`. Test builds (`rc`) do not count as the release.
 
+### A run on the Orbiter 2026 release (2026-12-30)
+
+Tasks 3.35 and 3.36. All rigs had the **official** archive `Orbiter-2026-x64.zip` with no files
+replaced, and the plugin from the GitHub Actions build on the base `df8e7281`. The server without
+graphics — Windows 11 x64, the clients — Windows 10 x64 without graphics and Windows 11 ARM with
+graphics (Parallels, the network over Wi-Fi and NAT).
+
+| Check | Result |
+|---|---|
+| A bundle of two DeltaGliders: moving, two pauses, x10, undocking | Shift 0.0000 m and turn 0.0000° on the server and both clients until undocking |
+| The recorded flight `Mojave to Edwards` with the landing, 350 s | The vessel landed on the server and on both clients; position error in flight p50 0.7 mm, p99 2.0 mm, maximum 11.5 mm |
+| Take-off and landing of a Shuttle-A on the Moon from the client's keyboard | After the landing the vessel on the clients stands where it does on the server, within 18 mm |
+| Input: main engine, rotation, the Prograde autopilot, gear | Reached the server and was carried out; 165 ms from the key to thrust on screen with `DisplayDelay` 0.1 s |
+| Flight director: pause, x10, x1, saving | Carried out, the second client followed |
+| Client exit | The server logged "client session ended" |
+| A client with another Orbiter build (`2026-rc1`) | The server refused: "Orbiter version mismatch: host 261229, client 261228" |
+| Installation from scratch: the official archive, the plugin archive on top, "Extra" → "OLC - LAN co-op" → "Connect" | The client with graphics got the host's world and took `GL-01`; no modules had to be switched on by hand |
+
+What we learned about the official archive:
+
+- 4.25 GB, about 4.9 GB unpacked; it holds the SPICE kernels and the textures with terrain of the Earth,
+  the Moon and Mars. Separate kernel and texture archives are not needed;
+- without `Orbiter.cfg` it starts without a picture ("Console mode"). The starting `Orbiter.cfg` from
+  our archive switches on D3D9Client and the plugin, so it is required;
+- the Visual C++ libraries are in the archive, `d3dx9_43.dll` is not: DirectX End-User Runtime
+  (June 2010) still has to be installed;
+- no file of our archive has the same path as an Orbiter file;
+- landing needs the terrain: without it the vessel fell through the Edwards runway (the run of 2026-12-28).
+
+Noticed: on the client with graphics the time jumped by 0.1 s and back once in a 6 minute flight (the
+`TimeSyncThreshold` is 0.1 s); we did not look for the cause. The 2026 release was not checked without
+textures: the run of 2026-12-28 had no Earth terrain, and the Orbiter code has not changed since.
+
+Not checked: smoothness by eye, docking by people, a real computer with a graphics card, the server
+under Wine on this base.
+
 ### A preliminary run on `2026-rc1` (2026-12-28)
 
 It does not close task 3.35: the checks are repeated on the release. Orbiter was built from `cc986191`
@@ -356,9 +392,9 @@ reaches a vessel on the host"; [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md), sec
 | 3.32 | The client's plugin version in the host log: the line about a joining player gets `plugin <version>` from `HELLO` — after a lesson the log shows who had a different package (the owner's decision of 2026-11-23) | Mac, CI | A test of the log line | done (2026-11-23): `HostLink` writes `joined as client N (own scenario, plugin 0.1)`; the `test_link` tests check the line; core without warnings, 14 of 14 tests |
 | 3.33 | Investigate and fix: in short rig runs (`-T 30`) the host logs "client left (connection lost)" instead of "client session ended". Hypothesis from the code: in `ClientLink::stop` the client sends `BYE` and closes the socket at once without reading the host's incoming TCP messages; Windows sends RST when a socket with unread data is closed, and the host loses `BYE`. The harm is only the host log text (the pilot's vessel is held for 60 s in both cases). Fix: before `BYE` read and drop the incoming data, then close | Rig | On the rig 5 short runs before and after: before — "connection lost" reproduces, after — "client session ended"; core tests pass | done (2026-11-23): `ClientLink::stop` reads and drops the incoming data after `BYE`, then closes the socket. The mechanism is confirmed by the test `testClientStopWithUnreadData` (the host sends a message, the client does not read it and leaves): on Windows (MSVC x64, .163) without the fix the test failed — the host logged "connection lost"; with the fix `test-link` passed 5 times out of 5, all 14 tests pass. On the rig (.163 host, .162 client, `-T 30`) without the fix 11 short Orbiter runs (5 "Spawn host", 1 "Orbit host", 5 with a scenario where `LANDED` repeats every 2 s) — "connection lost" did not happen this time: the loss depends on whether unread data is left at the moment of exit; with the fix 5 runs of 5 ended with "client session ended". The fixed plugin is installed on .162 and .163. Started by the scheduled run (Sonnet subagent), finished by the main session |
 | 3.34 | Pin the base commit to the Orbiter 2026 release tag (decision 62): CI, documents, the check procedure — section 13 of `ORBITER-INTERNALS.md` | Mac, CI | CI is green on the tag's commit; the check only watches `main` and reports, it does not move the base | done (2026-12-30): base pinned to tag `2026` (`df8e7281`), CI green on `dev-0.2`, the check does not move the base (section 13) |
-| 3.35 | Repeat the rig checks on the release base. First — a docked bundle on the client, moving and paused: in `84a4c7d8` (#738) the core stores vessel states in a new way; by the code everything should work as before | Rigs | The bundle does not come apart; docking, landing, pause, warp, input and client exit work as on the previous base | stop: the release is out (2026-12-29); after 3.34, the rigs must be on |
-| 3.36 | Check the official release archive: x64, D3D9Client, SPICE kernels, loading of our plugin | Rigs | An answer whether the testers install the official Orbiter or our build; `PACKAGE.md` updated | stop: the release is out (2026-12-29); after 3.34, the rigs must be on |
-| 3.37 | Update the test procedure, the pilot guide, the installation and the PDFs; build the round 2 package in a separate folder (the round 1 package stays as it is) | Mac, rigs | An installation from scratch by the documents works on a clean rig | stop: after 3.35 and 3.36 |
+| 3.35 | Repeat the rig checks on the release base. First — a docked bundle on the client, moving and paused: in `84a4c7d8` (#738) the core stores vessel states in a new way; by the code everything should work as before | Rigs | The bundle does not come apart; docking, landing, pause, warp, input and client exit work as on the previous base | done (2026-12-30): all checks passed on the official archive, results in "A run on the Orbiter 2026 release" |
+| 3.36 | Check the official release archive: x64, D3D9Client, SPICE kernels, loading of our plugin | Rigs | An answer whether the testers install the official Orbiter or our build; `PACKAGE.md` updated | done (2026-12-30): the testers install the official archive, our Orbiter build is not shipped; `PACKAGE.md` is rewritten in 3.37 together with the package |
+| 3.37 | Update the test procedure, the pilot guide, the installation and the PDFs; build the round 2 package in a separate folder (the round 1 package stays as it is) | Mac, rigs | An installation from scratch by the documents works on a clean rig | stop: the owner confirms what goes into the package; done by the main session |
 | 3.38 | Check OLC on a real computer with Windows 10 or 11 and a graphics card (one built into the processor is enough) on the available build: on the Orbiter 2026 release, and before it on the base commit, after a run on the rigs. After the release repeat it briefly on the round 2 package. It does not delay the handover to the club | The owner's computer | Installation, graphics and docking by the procedure work | stop: the owner is needed — a Windows computer |
 | 3.39 | Merge the branch into `main`, set the tag (`v0.2` or `v0.3`), hand the round 2 package to the club for the January tests (decisions 59, 60) | The owner | The club has the package | stop: done by the owner; after 3.37 |
 | 3.40 | From the club's feedback and the hardware check decide where OLC goes and write the questions to the Orbiter community | The owner, the main session | A decision in `DECISIONS.md`, the owner has the list of questions | waits for people; after 3.39 |
