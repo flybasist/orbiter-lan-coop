@@ -14,7 +14,7 @@
 namespace olcplugin {
 
 // Plugin version: goes into HELLO, the host writes it to its log when the player joins.
-constexpr char kPluginVersion[] = "0.1";
+constexpr char kPluginVersion[] = "0.2";
 
 enum class Role {
     Off,     // the plugin is loaded but does nothing
