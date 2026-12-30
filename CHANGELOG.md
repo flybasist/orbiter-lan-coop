@@ -2,9 +2,13 @@
 
 # CHANGELOG
 
+## Unreleased (branch `dev-0.3`)
+
+No changes in the plugin yet.
+
 ## v0.2 — The official Orbiter 2026, the Moon and the squadron (2026-12-30)
 
-The owner sets the `v0.2` tag on GitHub. Changes after `v0.1`. The protocol has not changed, but the Orbiter
+The `v0.2` tag on GitHub. Changes after `v0.1`. The protocol has not changed, but the Orbiter
 version has: a 0.2 server refuses a participant with the 0.1 package ("Orbiter version mismatch").
 
 - **Plugin version `0.2`.**
