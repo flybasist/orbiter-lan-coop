@@ -3,7 +3,7 @@ BEGIN_HYPERDESC
 <p>Based on the stock "Shuttle-A: On the Moon". Six empty Shuttle-A stand on all six pads of
 Brighton Beach: SH-01 (pad 1) for the host, SH-02...SH-06 (pads 2...6) for up to five clients.
 A client connects and takes a free vessel with F3. The host needs MaxPlayers = 6 or more in
-Config\OrbiterLanCoop.cfg (the test package has 8).</p>
+Config\OrbiterLanCoop.cfg.</p>
 END_HYPERDESC
 
 BEGIN_ENVIRONMENT

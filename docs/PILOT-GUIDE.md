@@ -2,19 +2,19 @@
 
 # Pilot guide
 
-For people who check OLC (round 2, plugin `0.2`, Orbiter 2026): two pilots on two computers in one
+For people who check OLC (plugin `0.2`, Orbiter 2026): two pilots on two computers in one
 network, each flying their own DeltaGlider, then both dock, and on the Moon they fly the Shuttle-A; the flight director sets a shared pause and time
-acceleration and records the flight (section 5). This is a prototype check: if something is wrong, write down what you
+acceleration and records the flight (section 5). These are tests: if something is wrong, write down what you
 did and what you saw.
 
 ## 1. Preparation
 
-Installation — the ready package as in [PACKAGE.md](PACKAGE.md) (building from source — [QUICKSTART.md](QUICKSTART.md), sections 5 and 6), the computer check — [PC-CHECK.md](PC-CHECK.md), the order of the tests — [TEST-PROCEDURE.md](TEST-PROCEDURE.md). In short:
+Installation — [PACKAGE.md](PACKAGE.md), the computer check — [PC-CHECK.md](PC-CHECK.md), the order of the tests — [TEST-PROCEDURE.md](TEST-PROCEDURE.md). In short:
 
-1. `OrbiterLanCoop.dll` is in `Modules\Plugin` on both computers, and the plugin is enabled.
-2. The check scenarios are in `Scenarios\OLC-test` (in the package they are already there; when building from source copy them from `tools/scenarios/`).
-3. In the "OLC - LAN co-op" window choose the role `host` on the host and `client` on the client, and enter the host address.
-4. The host starts a scenario, the client presses "Connect" and waits 20–40 seconds.
+1. On both computers the "Extra" tab has the item "OLC - LAN co-op".
+2. The scenarios are in the `OLC-test` folder on the "Scenarios" tab.
+3. One computer is the server: in the "OLC - LAN co-op" window it has the role `host`. The others have the role `client` and the server address.
+4. The server starts a scenario, the others press "Connect" and wait 20–40 seconds.
 
 ## 2. Scenarios
 
@@ -22,18 +22,16 @@ Installation — the ready package as in [PACKAGE.md](PACKAGE.md) (building from
 |---|---|---|
 | `Station approach` | The ISS and a DeltaGlider 150 m from it on the same orbit | Approach the station and dock |
 | `Two DG 20 m` | Two DeltaGliders 20 m apart | Dock nose to nose |
-| `Two DG 3 km` | Two DeltaGliders 3 km apart, the second on a slightly different orbit (the numbers are an estimate) | Close in with RCS and dock |
-| `Two Shuttle-A Moon` | Two Shuttle-A at the Brighton Beach lunar base: SH-03 (host, with payload) and SH-04 (client) | Take off and land on the Moon together |
-| `Shuttle-A squadron Moon` | Six empty Shuttle-A on all six pads of Brighton Beach: SH-01 (host), SH-02…SH-06 (clients) | Take off and land as a group, up to six pilots |
+| `Two DG 3 km` | Two DeltaGliders 3 km apart, on slightly different orbits | Close in with the attitude thrusters and dock |
+| `Two Shuttle-A Moon` | Two Shuttle-A at the Brighton Beach lunar base: SH-03 (the server, with payload) and SH-04 (the second pilot) | Take off and land on the Moon together |
+| `Shuttle-A squadron Moon` | Six empty Shuttle-A on all six pads of Brighton Beach: SH-01 (the server), SH-02…SH-06 (the others) | Take off and land as a group, up to six pilots |
 
-By default the host flies the vessel `GL-01` — it is the host's vessel. The client gets its own vessel
-by switching the focus (F3) to a free one: in the scenarios with two DeltaGliders it is `GL-02`. On the Moon
-the host flies `SH-03` (two together) or `SH-01` (squadron).
+The pilot on the server flies `GL-01`. The others get their own vessel by switching the focus (F3) to a free one: in the scenarios with two DeltaGliders it is `GL-02`. On the Moon
+the server flies `SH-03` (two together) or `SH-01` (squadron).
 
 ## 3. Controls
 
-The keys are the same as in ordinary Orbiter (the layout comes from `keymap.cfg`, and it must be the
-same on the host and the client). What to know about OLC:
+The keys are the same as in ordinary Orbiter (the layout comes from `keymap.cfg`, and it must be the same for everyone). What to know about OLC:
 
 | What | How |
 |---|---|
@@ -41,11 +39,11 @@ same on the host and the client). What to know about OLC:
 | Release your vessel | Ctrl+Alt+U |
 | Someone else's vessel in focus | View only: the controls are off, a message is on the screen |
 | Autopilots | As in Orbiter: `[` — Prograde, `]` — Retrograde, Num 5 — kill rotation |
-| Open the DeltaGlider's nose docking port | K (without it no docking happens) |
+| Open the DeltaGlider's nose docking port | K (open it before docking) |
 | Undock | Ctrl+D |
 | Take-off and landing on the Moon (Shuttle-A) | Num 0 — more hover thrust, Num . — less; the thrust stays when the key is released |
 | Camera | Works as usual |
-| Mechanisms (gear `G`, cone `K`) and NAV frequencies | All participants see them: the pilot's vessel is in the same state for them |
+| Positions of the mechanisms (gear `G`, cone `K`) and NAV frequencies | All participants see them: the pilot's vessel is in the same state for them |
 
 If the connection is lost, the vessel stays with the pilot for 60 seconds and the controls are released.
 
@@ -57,8 +55,8 @@ If the connection is lost, the vessel stays with the pilot for 60 seconds and th
 
 ## 5. For the flight director
 
-**Preparation.** On the host machine `Config\OrbiterLanCoop.cfg` has the line `Director = <FD name>`;
-the FD connects as a client with graphics under this name. The FD has no vessel: F3 selects any vessel
+**Preparation.** On the server `Config\OrbiterLanCoop.cfg` has the line `Director = <FD name>`;
+the FD connects under this name. The FD has no vessel: F3 selects any vessel
 for viewing only (the "flight director - view only" message), the control keys go nowhere. Vessel collisions
 must be off everywhere (`VesselCollision = FALSE` in `Orbiter.cfg`, the package has it so): otherwise
 Orbiter itself sets the time acceleration back to x1 while vessels are close.
@@ -67,16 +65,16 @@ Orbiter itself sets the time acceleration back to x1 while vessels are close.
 |---|---|
 | `Ctrl+P` | Pause for everybody / resume |
 | `T` / `R` | Time acceleration for everybody: x10 up / down |
-| `Ctrl+Alt+S` | Save the world on the host: `Scenarios\OLC\Saves\save-YYYYMMDD-HHMMSS.scn` |
+| `Ctrl+Alt+S` | Save the world on the server: `Scenarios\OLC\Saves\save-YYYYMMDD-HHMMSS.scn` |
 | `Ctrl+C` | Flight recording (below) |
 
-The host itself saves the world to `Scenarios\OLC\Saves\autosave.scn` every 10 minutes (`AutosaveMinutes`).
-On the left of the FD screen is a summary: who is connected, in which vessel, the delay to the host.
+The server itself saves the world to `Scenarios\OLC\Saves\autosave.scn` every 10 minutes (`AutosaveMinutes`).
+On the left of the FD screen is a summary: who is connected, in which vessel, the delay to the server.
 
-**Recording the lesson.**
+**Recording the flight.**
 
-Ctrl+C on the director's client (with graphics) starts the recording, pressing it again stops it.
-All ships of the world are recorded, other players' ships too. The files are `Flights\<scenario name>\`
-and `Scenarios\Playback\<scenario name>.scn` on the director's machine. To review, start that
-scenario in Orbiter without the OLC plugin. Ships created during the lesson are not recorded.
-Details: [QUICKSTART.md](QUICKSTART.md), section 6.
+Ctrl+C on the FD's computer starts the recording, pressing it again stops it.
+All vessels of the world are recorded, other players' vessels too. The files are `Flights\<scenario name>\`
+and `Scenarios\Playback\<scenario name>.scn` on the FD's computer. To review, switch `OrbiterLanCoop`
+off on the "Modules" tab, start that scenario, then switch the plugin back on. Vessels created during the
+recording are not in it. Step by step — [TEST-PROCEDURE.md](TEST-PROCEDURE.md), T11.

@@ -5,7 +5,7 @@
 Shared flights in the [Orbiter](https://github.com/orbitersim/orbiter) space flight simulator
 over a local network: several people in one simulation from different computers.
 
-> Status: version 0.1 — the first version for tests by people. A pilot connects with a button in
+> Status: version 0.2 for the official Orbiter 2026, getting ready for tests by people. A pilot connects with a button in
 > Launchpad, gets the host's world and flies their own vessel; everyone sees the dockings and vessel
 > mechanisms; the flight director sets a shared pause and time acceleration, saves the world and records
 > the flight with the stock Orbiter recorder. Checked on test rigs over the network between machines; docking of two pilots and a lesson
@@ -27,12 +27,12 @@ the vessels of two players works the same way as in a single-player game.
 ## Requirements
 
 - Windows 10/11 x64 on all computers (on Linux via Wine only the server without graphics is checked).
-- The same Orbiter build and the same set of add-ons on all computers.
+- The official Orbiter 2026 x64 and the same set of add-ons on all computers.
 - The computers are on one local network.
 
 ## Installation and running
 
-Ready archives for testers and their installation — [docs/PACKAGE.md](docs/PACKAGE.md). Building from
+The package for testers and its installation — [docs/PACKAGE.md](docs/PACKAGE.md). Building from
 source — [docs/QUICKSTART.md](docs/QUICKSTART.md), the work plan — [docs/PLAN.md](docs/PLAN.md).
 
 ## Important

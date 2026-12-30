@@ -2,8 +2,8 @@
 
 # The test package: installation
 
-For those who install OLC on their computer to check it. Nothing has to be built. This is the round 2
-package: the official Orbiter 2026 and the OLC plugin `0.2` (decisions 62 and 65).
+For those who install OLC on their computer to check it. The package has the OLC
+plugin `0.2` for the official Orbiter 2026.
 
 ## 1. What you need
 
@@ -19,7 +19,7 @@ will do), 10 GB of free space.
 **Do not mix up the Orbiter archives.** `Orbiter-2026-x86.zip` lies next to it — that is the 32-bit
 Orbiter, the plugin does not work in it. You need the file with `x64` in its name.
 
-There is no need to download the Earth, Moon and Mars textures, the SPICE kernels or the Visual C++
+There is no need to download the Earth, Moon and Mars textures, the planet motion data (SPICE) or the Visual C++
 libraries: all of them are in the official archive.
 
 ## 2. Installation
@@ -27,18 +27,18 @@ libraries: all of them are in the official archive.
 1. **DirectX.** Start the downloaded `directx_Jun2010_redist.exe`: it asks where to unpack the
    files — choose an empty folder. Start `DXSETUP.exe` in it. Without this step there is no picture.
 2. **Folder.** Create an empty folder with no spaces and only Latin letters in the path, for example
-   `C:\OLC`. Do not install into `Program Files` or over an old Orbiter: an earlier installation (2016, 2024 or
-   the round 1 package) stays intact if the folder is different.
+   `C:\OLC`. Do not install into `Program Files` or over an old Orbiter: an earlier installation (Orbiter 2016, 2024 or an earlier OLC package) stays intact if the folder is different.
 3. **Orbiter.** Unpack `Orbiter-2026-x64.zip` into it: right button → "Extract All" → `C:\OLC`.
    The file `C:\OLC\Orbiter.exe` must lie directly in this folder, not in a nested one.
-4. **Plugin.** Unpack `olc-plugin-0.2.zip` **into the same folder**. It replaces no Orbiter files.
+4. **Plugin.** Unpack `olc-plugin-0.2.zip` **into the same folder**. If Windows asks to replace
+   `Orbiter.cfg`, agree.
 5. **Start.** Start `C:\OLC\Orbiter.exe`. The Launchpad window opens.
 6. **Check.** In the Launchpad open the "Extra" tab: the list must have the item
    "OLC - LAN co-op". The "Video" tab must show "D3D9Client".
-7. **Firewall.** When Windows asks about network access for `Orbiter.exe`, allow it for
-   **private** networks. The port is 47800 (TCP and UDP).
+7. **Firewall.** When you start a scene for the first time, Windows may ask about network access for
+   `Orbiter.exe`: allow it for **private** networks. The port is 47800 (TCP and UDP).
 
-Do not delete the `Textures` folder, even on a computer without graphics: it holds the terrain of the
+Do not delete the `Textures` folder: it holds the terrain of the
 planets, and without it a vessel falls through the runway.
 
 Sound is off by default. You can switch it on with the `XRSound` item on the "Modules" tab; we have not
@@ -52,7 +52,7 @@ Next: [PC-CHECK.md](PC-CHECK.md) — the computer check, no knowledge of Orbiter
 | What you see | What to do |
 |---|---|
 | A "d3dx9_43.dll" error, or no "D3D9Client" on the "Video" tab | Install DirectX (section 2, step 1) |
-| The "Video" tab shows "Console mode (no engine loaded)", a text window instead of a picture | The plugin archive is not unpacked over Orbiter: it has the `Orbiter.cfg` file that switches the picture on. Repeat step 4, or tick `D3D9Client` and `OrbiterLanCoop` on the "Modules" tab |
+| The "Video" tab shows "Console mode (no engine loaded)", a text window instead of a picture | The plugin archive is not unpacked over Orbiter: it has the `Orbiter.cfg` file that switches the picture on. Repeat step 4 (agree to replace the file), or tick `D3D9Client` and `OrbiterLanCoop` on the "Modules" tab |
 | No "OLC - LAN co-op" on the "Extra" tab | The same: repeat step 4. If it does not help, check that you downloaded the `x64` archive |
 | Windows says "Windows protected your PC" | "More info" → "Run anyway": Orbiter and the plugin have no digital signature |
 | "Orbiter version mismatch" on connecting | The computers have different Orbiters. All of them must have the same 2026 archive |

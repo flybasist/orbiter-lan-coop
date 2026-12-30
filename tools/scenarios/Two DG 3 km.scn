@@ -1,5 +1,5 @@
 BEGIN_DESC
-OLC check 3: two DeltaGliders (GL-01 and GL-02) 3 km apart, GL-02 on a slightly different orbit. Close in with RCS and dock. The numbers are an estimate: the distance may drift, fly it on the way.
+OLC: two DeltaGliders (GL-01 and GL-02) 3 km apart, GL-02 on a slightly different orbit. Close in with the attitude thrusters and dock. The distance changes slowly while you fly.
 END_DESC
 
 BEGIN_ENVIRONMENT

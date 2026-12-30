@@ -1,15 +1,14 @@
 **English** · [Русский](ru/TEST-PROCEDURE.md)
 
-# Space test procedure
+# Space tests
 
 For those who check OLC on real computers: who does what, which keys to press, what is checked,
-what result is expected and how to record the outcome so that the developers understand it.
+what result is expected and how to record the outcome so that the author understands it.
 Installation — [PACKAGE.md](PACKAGE.md), controls — [PILOT-GUIDE.md](PILOT-GUIDE.md), how Orbiter 2026
 differs from Orbiter 2016 and what OLC is — [ORBITER-VERSIONS.md](ORBITER-VERSIONS.md).
 
-**Round 2** (decisions 62 and 65): the official Orbiter 2026 and the plugin `0.2`. All computers must
-have the same Orbiter: the host does not accept a client with another version (section 7). The round 1
-package does not connect to this one.
+You need the official Orbiter 2026 and the plugin `0.2`, the same on all computers: the server does not
+accept a computer with another version (section 7).
 
 **First — the computer check** ([PC-CHECK.md](PC-CHECK.md)): the picture, the frame rate, the link
 between two computers. It is separate because it needs no flying skills. Here is what needs
@@ -18,23 +17,23 @@ pilots.
 ## 1. What is checked
 
 The main thing — **can two people on two computers meet in orbit and dock**, and does it look the
-same for both. Along the way — what the developers cannot check themselves: smoothness of motion by
-eye, response to keys, work over the real classroom network. In the second part — the flight
+same for both. Along the way — what the author cannot check alone: smoothness of motion by
+eye, response to keys, work over an ordinary network. T10, T11 and T13 — the flight
 director mode: shared pause and time acceleration, saving the world and recording the flight for a debrief.
-In the third — flights over the Moon, two together and a squadron of up to six vessels.
+T12–T14 — flights over the Moon, two together and a squadron of up to six vessels.
 
 ## 2. Who is needed
 
 | Role | Who | What they do |
 |---|---|---|
-| **Flight director (FD)** | The lesson leader | Keeps the order of the tests and the time, fills in the form (section 6), collects the logs |
-| **Pilot 1** | At computer 1 | Starts the server (`host`) with graphics and flies `GL-01` |
+| **Flight director (FD)** | The test leader | Keeps the order of the tests and the time, fills in the form (section 6), collects the logs |
+| **Pilot 1** | At computer 1 | Starts the server (`host`) and flies `GL-01` |
 | **Pilot 2** | At computer 2 | Connects (`client`) and flies `GL-02` |
 
 The minimum is two computers and two people: the FD can be one of the pilots. If there are more
 pairs, each pair goes through tests T1–T13 separately, with its own server. Everyone flies together in T14.
 
-## 3. Preparation (before the lesson)
+## 3. Preparation (before the tests)
 
 1. **Network.** Both computers are on one local network: preferably by cable through one switch or
    router. Wi-Fi works too (see item 5).
@@ -44,9 +43,9 @@ pairs, each pair goes through tests T1–T13 separately, with its own server. Ev
    for example `192.168.1.10`. Write it into the form.
 4. **OLC settings.** In the Launchpad: the "Extra" tab → "OLC - LAN co-op" → "Edit".
    - Computer 1: role `host`, player name — for example `Pilot1`.
-   - Computer 2: role `client`, host address — from item 3, name — for example `Pilot2`.
+   - Computer 2: role `client`, server address ("Host address") — from item 3, name — for example `Pilot2`.
    - The port is the same on both (47800). **The names must differ.**
-   - Computer 1, for T10 and T11: in `C:\OLC\Config\OrbiterLanCoop.cfg` the line `Director = FD`
+   - Computer 1, for T10, T11 and T13: in `C:\OLC\Config\OrbiterLanCoop.cfg` the line `Director = FD`
      (the flight director's name; the "Edit" window does not show this setting).
 5. **If Wi-Fi.** On both computers set `StateRate = 30` and `DisplayDelay = 0.1` in
    `C:\OLC\Config\OrbiterLanCoop.cfg` (by cable keep 60 and 0.03). Note in the form which
@@ -94,8 +93,7 @@ the old position for the other pilot.
 
 **Known limitation:** for pilot 2 the retro engines (`Num −`) do not work: on the DeltaGlider they
 are closed by doors, and the doors open from the cockpit panel, whose clicks the plugin does not pass
-yet. Pilot 1 can check it: `Ctrl+Space` → the DeltaGlider window → open the doors (Retro
-Doors → Open), then `Num −`.
+yet. Pilot 1 can check it: `Ctrl+Space` → the DeltaGlider window → open the doors (Retro doors → Open), then `Num −`.
 
 ### T3. Smoothness
 
@@ -126,8 +124,7 @@ pilot 1's computer and connect again, T1).
    translation mode (`Num /`, then `Num 6`). Closing speed — below 0.5 m/s.
 3. The ports touch — Orbiter docks the vessels by itself.
 
-**Expected:** for **both** pilots the vessels are docked (the stack flies as one), without shaking or
-drift apart. Write down how long it took and what each one saw.
+**Expected:** for **both** pilots the vessels are docked (the stack flies as one), without shaking or drifting apart. Write down how long it took and what each one saw.
 
 ### T6. Undocking
 
@@ -161,6 +158,8 @@ Dock (T5), then pilot 2 closes Orbiter and connects again.
 
 **Expected:** pilot 2 sees the same NAV1 frequency of `GL-01` that pilot 1 set. Then the other way round.
 
+An MFD is an instrument screen in the cockpit, NAV1 is the navigation receiver frequency.
+
 ### T10. Flight director: pause, time acceleration, save
 
 A computer is needed where the FD connects under the name `FD` (section 3, item 4). If there are two
@@ -184,11 +183,11 @@ after the start — `autosave.scn`.
 1. The FD presses `Ctrl+C` — the recording starts.
 2. Pilot 1 manoeuvres for a minute, opens and closes the cone.
 3. The FD presses `Ctrl+C` again — the recording stops.
-4. After the lesson, on the FD computer: in the Launchpad on the Modules tab switch `OrbiterLanCoop`
+4. After the tests, on the FD computer: in the Launchpad on the Modules tab switch `OrbiterLanCoop`
    off, start the scenario from the `Playback` folder (`Host world` if the FD connected with the "Connect" button; otherwise the name of the scenario they started from), watch the recording, then switch
    the module back on.
 
-**Expected:** in the recording the vessels move as they did in the lesson.
+**Expected:** in the recording the vessels move as they did in the flight.
 
 ### T12. The Moon, two together
 
@@ -234,7 +233,7 @@ eight players (`MaxPlayers` in `Config\OrbiterLanCoop.cfg`).
 - `Two DG 3 km`: the vessels are 3 km apart, close in and dock — long, needs orbital rendezvous
   skills.
 
-## 5. What to save after the lesson
+## 5. What to save after the tests
 
 From **each** computer:
 
@@ -245,7 +244,8 @@ From **each** computer:
    `C:\OLC\Flights\Host world` and the file `C:\OLC\Scenarios\Playback\Host world.scn` (the T11 recording).
 4. Screenshots or a video of the screen if something went wrong (`Win+Shift+S` or a phone).
 
-Everything together with the form (section 6) — into one folder or archive, and pass it to the developer.
+Everything together with the form (section 6) — into one folder or archive. Send it to the person who
+gave you this package.
 
 ## 6. Report form
 
@@ -253,13 +253,13 @@ Copy and fill in. Mark: **yes** — worked as expected, **no** — did not work,
 with a remark (describe it).
 
 ```text
-SPACE TESTS, ROUND 2 (OLC 0.2, Orbiter 2026)
+SPACE TESTS, OLC 0.2, ORBITER 2026
 Date and place:
 FD:                     Pilot 1:                 Pilot 2:
 Computer 1: Windows __, graphics card __________, IP __________
 Computer 2: Windows __, graphics card __________
 Network: cable / Wi-Fi (StateRate __, DisplayDelay __)
-Computer check (PC-CHECK) passed: yes / no
+Computer check (C1–C7) passed: yes / no
 
 T1 Connecting ............. yes / no / partly  Waited: __ s
 T2 Own vessel, pilot 1 .... yes / no / partly  What did not work:
@@ -295,7 +295,7 @@ What was good / what was awkward:
 | "Connect" does nothing for a long time, then "Not connected" | Check the address and the port; allow Orbiter in the firewall (private network); computer 1 must already be in a scenario |
 | "Not connected: rejected by host: ... version ..." | The computers have different versions of Orbiter or the plugin — install the same package |
 | "Not connected: rejected by host: no free player slots" | The player limit is reached (`MaxPlayers` on computer 1) |
-| The Earth or the Moon is grey and smooth, a vessel falls through the runway | The `Textures` folder of the Orbiter archive is missing: unpack the archive again ([PACKAGE.md](PACKAGE.md), section 2, step 3) |
+| The Earth or the Moon is grey and smooth, a vessel falls through the runway | The Orbiter archive was not unpacked completely: unpack it again ([PACKAGE.md](PACKAGE.md), section 2, step 3) |
 | The other vessel twitches over Wi-Fi | Set `StateRate = 30`, `DisplayDelay = 0.1` (section 3, item 5) |
 | Time acceleration goes back to x1 for everybody at once | `C:\OLC\Orbiter.cfg` on all computers must have the line `VesselCollision = FALSE` (the package has it): otherwise Orbiter itself drops the acceleration while vessels are close |
 | Pause and acceleration do not work for the FD, no "flight director" message | The FD name must match the `Director` line on computer 1 (section 3, item 4) |

@@ -34,7 +34,8 @@ Start `C:\OLC\Orbiter.exe`. Find "OLC - LAN co-op" on the "Extra" tab.
 
 ### C2. Space
 
-The scene `OLC-test` → `Two DG 20 m`. Look around for a minute, press `F1` there and back.
+The scene `OLC-test` → `Two DG 20 m`. Look around for a minute, press `F1` there and back. If Windows
+asks about network access, allow it for private networks.
 
 **Expected:** two spacecraft (the second at the top edge of the screen) and stars are visible. The picture moves smoothly, there are no black or
 coloured blots instead of the vessels. Take a screenshot (`Win+Shift+S`).
@@ -93,6 +94,8 @@ waited and which network it is: cable or Wi-Fi.
    It has the graphics card model, the driver and the Windows version, and also the computer name: if you
    do not want to show it, delete it in Notepad.
 4. Screenshots from C2–C4 and of everything that looked strange.
+
+Send everything to the person who gave you this package.
 
 ## 4. Form
 
