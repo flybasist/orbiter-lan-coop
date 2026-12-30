@@ -71,10 +71,11 @@ The Orbiter source code is not part of this repository. A separate clone of
 2. **The Orbiter clone is read-only.** Nothing is changed in it and nothing is built "for us".
    The only allowed action is updating from GitHub (`git pull --ff-only`) during an upstream
    check. The core map and all conclusions about it live here, in `docs/ORBITER-INTERNALS.md`.
-3. **The Orbiter base commit is the last checked commit of `main`:** currently `751567d5`
-   (2026-12-27). All references to core code in the documentation are for it. The base commit
-   moves forward after every upstream check (the "Check against Orbiter" section in
-   `docs/ORBITER-INTERNALS.md`), so that OLC does not get stuck between releases.
+3. **The Orbiter base commit is the release tag `2026`:** `df8e7281` (2026-12-29, decision 62).
+   All references to core code in the documentation are for it. The daily upstream check
+   (the "Check against Orbiter" section in `docs/ORBITER-INTERNALS.md`) only watches `main`
+   and reports; it does not move the base. The base moves only to 2026 fixes (for example
+   2026.1), and only by the owner's decision.
 4. **Only the host computes physics.** The client makes no decisions about vessel motion: it
    shows the state it receives and sends input. The client has no "physics of its own".
 5. **LAN only.** The protocol is not designed for the internet and is not secured (see `SECURITY.md`).

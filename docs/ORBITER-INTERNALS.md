@@ -4,7 +4,7 @@
 
 This describes only what OLC relies on. It is not a full description of Orbiter.
 
-- **Base commit:** `751567d5041a42f3b9333a9122bc091bf1571a94` (main, 2026-12-30).
+- **Base commit:** `df8e7281cb347cfbbd834e82ba25fb82ecf3b0fe` (tag `2026`, 2026-12-29).
   All references like `Src/Orbiter/Orbiter.cpp:1132` are paths and lines in this commit.
 - **Where to read:** a clone of `orbitersim/orbiter` (the owner's is `~/Documents/github/orbiter`).
   The clone is read-only: nothing is changed in it, it is only updated from GitHub.
@@ -442,8 +442,9 @@ Still open:
 
 ## 13. Check against Orbiter (upstream)
 
-Orbiter evolves, and OLC must follow it to the next official release rather than
-get stuck on a random commit between releases. So the main project is checked regularly.
+Orbiter evolves, and OLC must not get stuck on a random commit between releases. So the main
+project is checked regularly. Since 2026-12-30 (decision 62) the base is pinned to the release tag
+`2026`: the check only watches `main` and reports; it does not move the base.
 
 ### When
 
@@ -466,9 +467,11 @@ get stuck on a random commit between releases. So the main project is checked re
    - **the concept changes** (a new API that replaces our workaround; an SDK change
      breaking compatibility; a maintainers' decision contradicting the OLC plan) — a question
      to the owner in `QUESTIONS.md` and an entry in `DECISIONS.md` after the answer.
-   - **the official Orbiter 2026 release is out** (not an `rc`) — do not move the base past the tag's
-     commit, report to the main session: from here decision 62 and task 3.34 of `PLAN.md` apply.
-5. Moving the base commit: replace the hash in both language versions of `README.md` from `docs/`
+   - **while the base is pinned to the tag `2026`** (decision 62) the first three outcomes do not move
+     the base: write the finding in the log and report only what changes the concept or needs a fix
+     (a release such as 2026.1 appeared, an SDK change, a decision against the plan). The base
+     moves to a 2026 fix only by the owner's decision.
+5. Moving the base commit (only by the owner's decision, see above): replace the hash in both language versions of `README.md` from `docs/`
    (condition 3), this file, `SDK-CHEATSHEET.md`, `QUICKSTART.md`, `CREDITS.md`, `tools/package/THIRD-PARTY-NOTICES.txt`, the `ORBITER_COMMIT` variable in
    `.github/workflows/build.yml` (the full hash) and add a line to the log below.
 
@@ -524,6 +527,7 @@ get stuck on a random commit between releases. So the main project is checked re
 | 2026-12-28 | `bd82a723..cc986191` | A second check on the same day (the main session): 6 commits — `Body statevector refactoring (#738)` (`Body`, `Rigidbody`, `SuperVessel`, `Vessel`, `Psys` and others), a crash without a focus vessel (#761), the 2026 release preparation (#773, #723, #774), CI (#760). The `2026-rc1` tag is set on `cc986191`, but its packaging in GitHub Actions failed, there is no archive; #735: draft, updated 2026-12-24 | The map is affected: sections 3 and 5 are rewritten for the `S0` and `S1` buffers, line references recomputed. The SDK (`Orbitersdk/include`) did not change; by the code `DefSetStateEx`, landing and flying a bundle work as before, the rig check is task 3.35 | `cc986191` |
 | 2026-12-29 | `cc986191..d25b9d8e` | 5 commits: release CI (`release.yml`, #776, #777, #778, #779), `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` (#724), two lines in the Orbiter README; no new tags (`2026-rc1` exists); #735: draft, updated 2026-12-24 | None: code, SDK and the places on the map are untouched | `d25b9d8e` |
 | 2026-12-30 | `d25b9d8e..751567d5` | 6 commits: release CI only (`release.yml`, #780–#785); no official 2026 release yet (only tag `2026-rc1`); #735: **closed** unmerged (draft, closed 2026-12-29) | None: code, SDK and places from the map untouched; the action API prototype from #735 will not arrive, so keep our own `INPUT`/`KEY` path | `751567d5` |
+| 2026-12-30 | `751567d5..df8e7281` | Pinning the base to the release tag `2026` (task 3.34, decision 62): 3 commits, only `release.yml` (#786–#788); `main` equals the tag | None: code, SDK and places from the map untouched, line references unchanged. From this day the check does not move the base | `df8e7281` |
 
 ## 14. The plugin outside the frame: pause, windows, threads
 
@@ -1039,8 +1043,8 @@ A person writes the code and the description of a PR to Orbiter: they are not ac
 ## 24. A plugin or our own Orbiter build: how deep we would have to go (2026-12-30)
 
 The owner's question: if release 2026 lacks changes OLC needs, is it worth shipping our own Orbiter build
-next to the plugin. The code of release 2026 was read (`df8e7281`; it differs from the base commit only in
-`release.yml`) and compared with release 2024. Nothing was run on a rig. This is research, not a decision:
+next to the plugin. The code of release 2026 was read (`df8e7281`, now the base commit; it differs from the
+former base `751567d5` only in `release.yml`) and compared with release 2024. Nothing was run on a rig. This is research, not a decision:
 decision 1 (a plugin, not a fork) is in force.
 
 ### Size of the core

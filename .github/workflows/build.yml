@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 env:
-  ORBITER_COMMIT: 751567d5041a42f3b9333a9122bc091bf1571a94
+  ORBITER_COMMIT: df8e7281cb347cfbbd834e82ba25fb82ecf3b0fe
   ORBITER_SDK: ${{ github.workspace }}\orbiter-sdk
 
 jobs:
