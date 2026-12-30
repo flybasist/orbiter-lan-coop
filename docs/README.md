@@ -3,8 +3,8 @@
 # orbiter-lan-coop (OLC) documentation
 
 OLC is a plugin for the Orbiter space flight simulator that lets several people fly in one
-simulation from different computers on a local network. Version 0.1 (the `v0.1` tag) is the first
-version for tests by people: a pilot connects with a button in Launchpad, gets the host's world and flies their own
+simulation from different computers on a local network. Version 0.2 works on the official
+Orbiter 2026 and is ready for tests by people: a pilot connects with a button in Launchpad, gets the host's world and flies their own
 vessel, everyone sees the dockings and vessel mechanisms, the flight director sets a shared pause and
 time acceleration, saves the world and records the flight with the stock Orbiter recorder; the host computes the physics. What is done
 and what is next — `PLAN.md` and `CHANGELOG.md`.

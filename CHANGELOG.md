@@ -2,10 +2,10 @@
 
 # CHANGELOG
 
-## Unreleased (branch `dev-0.2`)
+## v0.2 — The official Orbiter 2026, the Moon and the squadron (2026-12-30)
 
-Changes after `v0.1`. The protocol has not changed, but the Orbiter version has: a host from this branch
-refuses the round 1 package ("Orbiter version mismatch").
+The owner sets the `v0.2` tag on GitHub. Changes after `v0.1`. The protocol has not changed, but the Orbiter
+version has: a 0.2 server refuses a participant with the 0.1 package ("Orbiter version mismatch").
 
 - **Plugin version `0.2`.**
 - **The round 2 package** (decision 65): the official Orbiter 2026 and one archive, `olc-plugin-0.2.zip`. It is
@@ -21,8 +21,8 @@ refuses the round 1 package ("Orbiter version mismatch").
 - **Checked on the Orbiter 2026 release** (2026-12-30): with the official Orbiter archive docking, landing
   on the Earth and the Moon, pause, warp, input and an installation from scratch work; the results are in `docs/PLAN.md`.
 - **Checked on `2026-rc1`** (2026-12-28): docking, landing, pause, warp and input work on the rigs, the
-  results are in `docs/PLAN.md`. The test package creates an empty `Textures\Moon` folder: without it
-  the Moon scenario stops at a window about textures.
+  results are in `docs/PLAN.md`. The official archive already has the Moon textures, so the
+  Moon scenario no longer needs a separate folder.
 - **Core build on Linux in GitHub Actions:** the `linux` job builds `olc-core` and runs the tests.
 - **The OLC server without graphics under Wine** on Linux x86 is checked with docking (task 3.29).
 - **Clean client exit** (task 3.33): after `BYE`, `ClientLink::stop` reads and drops the incoming TCP
