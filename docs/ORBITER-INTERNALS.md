@@ -468,9 +468,29 @@ project is checked regularly. Since 2026-12-30 (decision 62) the base is pinned 
      breaking compatibility; a maintainers' decision contradicting the OLC plan) or **a fix of 2026 is
      out** (for example, 2026.1) — a question to the owner in `QUESTIONS.md`, a report to the main session
      and an entry in `DECISIONS.md` after the answer.
-5. Moving the base commit (only by the owner's decision, see above): replace the hash in both language versions of `README.md` from `docs/`
+5. Look at the fork [OrbiterXR](https://github.com/OrbiterXR/orbiter-xr) (the subsection below) and add the
+   outcome to the same line of the log.
+6. Moving the base commit (only by the owner's decision, see above): replace the hash in both language versions of `README.md` from `docs/`
    (condition 3), this file, `SDK-CHEATSHEET.md`, `QUICKSTART.md`, `CREDITS.md`, `tools/package/THIRD-PARTY-NOTICES.txt`, the `ORBITER_COMMIT` variable in
    `.github/workflows/build.yml` (the full hash) and add a line to the log below.
+
+### The OrbiterXR fork
+
+A fork for 64-bit Windows only, created on 2026-12-02, maintained by DarkWanderer and dbeachy1 (the author of
+XRSound). OLC has not been checked with it, the base stays the official 2026 release. We look once a day (the
+owner, 2026-12-30), read only through `gh`: do not clone, do not build, write nothing there.
+
+- **What is new on `main`** since the last check: `gh api "repos/OrbiterXR/orbiter-xr/commits?since=<date>"`. What
+  matters: the SDK, input and cockpit clicks, vessel state, docking, time acceleration, scenarios.
+- **Releases:** `gh release list -R OrbiterXR/orbiter-xr -L 3`.
+- **Issue [#87](https://github.com/OrbiterXR/orbiter-xr/issues/87):** a list of possible errors in the code of the
+  2026 release, found by reading. What matters most for OLC is the coordinates of docked vessels on the surface:
+  not checked in OLC.
+- **Report to the owner** if a release that is not a pre-release is out, an error from #87 is confirmed and
+  affects OLC, or passing clicks to plugins appears. Everything else goes only into the log.
+
+The starting point: `main` at `4ea5445a`, the release `2027.1.0-beta3` (a pre-release). In it time acceleration is no
+longer dropped near another vessel.
 
 ### Check log
 
