@@ -1035,3 +1035,90 @@ SDK use (the methods are public), but a vessel module may expect to be in focus 
 redraws an area of panel 0); every such use is checked on a rig.
 
 A person writes the code and the description of a PR to Orbiter: they are not accepted from AI (decision 63).
+
+## 24. A plugin or our own Orbiter build: how deep we would have to go (2026-12-30)
+
+The owner's question: if release 2026 lacks changes OLC needs, is it worth shipping our own Orbiter build
+next to the plugin. The code of release 2026 was read (`df8e7281`; it differs from the base commit only in
+`release.yml`) and compared with release 2024. Nothing was run on a rig. This is research, not a decision:
+decision 1 (a plugin, not a fork) is in force.
+
+### Size of the core
+
+`Src/Orbiter` is about 87 thousand lines of C++, 11.8 thousand of them in `Vessel.cpp` alone.
+
+| Part | Lines, approx. | What OLC needs from it | How risky to change |
+|---|---|---|---|
+| Vessel, assemblies, docking (`Vessel*`, `SuperVessel`) | 16,000 | Imposing the state | High: `Vessel.cpp` has grown by 2.7 thousand lines since 2024 |
+| Physics and celestial bodies (`Rigidbody`, `Psys`, `Planet`) | 8,000 | Change nothing | High: state storage was reworked on 2026-12-27 (`84a4c7d8`) |
+| Main loop, session, Launchpad, settings | 10,000 | Loading a scenario at run time | Medium: the life of a session would be rebuilt |
+| Input, panels, cockpit, camera | 8,500 | A click notification | Low: three places in `Pane.cpp` |
+| MFD and HUD | 12,000 | Nothing | — |
+| SDK functions (`OrbiterAPI.cpp` and others) | 4,000 | A place for a new function | Low, if we only add |
+
+The inside is tightly coupled: the focus vessel is the global `g_focusobj`, used by 19 files. A small change
+in one place is easy; changing how a vessel behaves as a whole is not.
+
+### What is limited by the core
+
+| Change | Size in the core | How the place changed between 2024 and 2026 | Conclusion |
+|---|---|---|---|
+| Cockpit and panel clicks (needed for 4B) | About 18 lines in two files | The calls are the same, menu lines next to them were removed | The only candidate; first test the workaround below |
+| A vessel "controlled from outside" | More than ten places: motion, touchdown, collisions, assembly, engines | `Vessel::Update` and `SuperVessel::Update` were noticeably rewritten | Do not take it into our own build: the gain is millimetres, the price is the most volatile part of the core |
+| Time warp reset near vessels | One check (`Vessel.cpp:6576`) | The code appeared in 2026 | Not needed: `VesselCollision = FALSE` |
+| Loading a scenario at run time | Large | — | Not needed: the workaround works (section 18) |
+
+Experiment: a trial click patch written on the 2026 code applies unchanged to `main` since May 2026, but
+conflicts in `Pane.cpp` on 2024 and on November 2025. The conflict is simple but has to be resolved by hand.
+The patch was not compiled and is not in the repository.
+
+### Clicks: a possible workaround without changing the core
+
+The core calls `clbkVCMouseEvent` and `clbkPanelMouseEvent` through the vessel's virtual method table
+(`Vessel.cpp:8161-8195`), and the plugin gets a pointer to that object legitimately, from
+`oapiGetVesselInterface` (`OrbiterAPI.cpp:292`). So the client plugin can replace this table on its own vessel
+with a copy where the two methods first report the click to OLC and then call the original.
+
+- For: the official Orbiter, one version of the plugin, the core is untouched.
+- Against: the technique is outside the SDK. It depends on the compiler's table layout; Lua vessels and
+  third-party add-ons must be checked separately; the table must be restored before the vessel is deleted.
+- A 2D panel click carries a `context` pointer from the client process, meaningless on the host (section 23).
+  This limit stays both with the workaround and with a core change.
+
+Not tested. A rig test is cheaper than our own build, so it goes first.
+
+### If our own build is needed after all
+
+- **Replacing `Orbiter.exe` alone is enough** on top of the official release: the exe itself exports the SDK,
+  and the other modules are built from the same commit. There is no need to hand out the whole archive
+  (4.2 GB). A conclusion from the code.
+- **The plugin stays one.** It looks up the new function with `GetProcAddress`: found — clicks work, not
+  found — it works as in the official Orbiter. A direct import would stop the plugin from loading there.
+- **A new callback must not be added to `oapi::Module`:** `GraphicsClient` derives from it
+  (`GraphicsAPI.h:403`), the method table would shift, and a D3D9Client built earlier would stop working.
+  Only a separate exported function.
+- **The version check on joining.** `oapiGetOrbiterVersion` is the build date of the exe (`Orbiter.cpp:540`), so
+  the host now refuses a mix of the official and our own exe (`REJECT`). A setting or another comparison rule
+  is needed.
+- **The licences allow it:** the core and XRSound are MIT, D3D9Client is LGPL. The build must be named as
+  ours, so nobody takes it for the official one.
+- **The price:** every check on the rigs and with people has to be done on two variants.
+- **Code written by AI for our own build cannot be offered to Orbiter** (decision 63).
+
+### What is known about releases and accepting changes
+
+- Releases: August 2016, 31 December 2024, 29 December 2026. There were no bug-fix releases after 2024, and no
+  date is announced for the next one. If a request is accepted into `main`, a release may be years away.
+- Between 2024 and 2026 nothing was removed from `OrbiterAPI.h`, `VesselAPI.h` and `ModuleAPI.h`, and 8 `oapi…`
+  functions were added. So moving the plugin to the next release will most likely be cheap.
+- After release 2024, 10 PRs that changed the SDK headers were merged, all by three contributors, in one day to
+  11 months. The rules ask for small PRs, documentation and backward compatibility.
+
+### Scenarios
+
+| Scenario | Assessment |
+|---|---|
+| Finish the plugin on release 2026 (tasks 3.34–3.40) | The main path: it is needed whatever happens next |
+| Move OLC back to `main` until the next release | Not needed: testers would lose a common version. The sync that watches `main` and a trial build of OLC with it are enough |
+| Our own build with changes Orbiter does not have | Only if people need the clicks and the workaround failed |
+| Our own build with a change **already accepted** into `main` | The best kind of our own build: a temporary bridge that disappears with the next release |
