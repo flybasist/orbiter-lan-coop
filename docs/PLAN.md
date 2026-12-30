@@ -29,8 +29,8 @@ error), documentation.
 **Orbiter 2026 was released on 2026-12-29** (tag `2026`, commit `df8e7281`); it differs from the base `751567d5`
 only in the publishing script. Whether OLC needs its own Orbiter build: `ORBITER-INTERNALS.md`, section 24.
 
-Decision 62. We wait for the official Orbiter 2026 release and pin OLC to it. Until the release
-everything goes on as now: the daily check moves the base commit along `main`.
+Decisions 62 and 64. OLC is pinned to the official Orbiter 2026 release: the daily check watches `main`
+but does not move the base commit.
 
 1. Pin the base commit to the release tag (3.34).
 2. Build OLC on this base and repeat the rig checks (3.35).
@@ -49,11 +49,10 @@ The club starts the tests in January 2027 and gets the new package, not the roun
 The owner decides the number (decision 59). If the Orbiter release is late, we do not build a package
 on a commit of `main`: we wait for the release even if the tests start later (the owner, 2026-12-28).
 
-If OLC needs something that Orbiter 2026 does not have, we choose in this order: do it with the
-plugin's own means; postpone the feature; ask the Orbiter developers for an API (the core does not
-accept code written by AI, decision 63). Moving to `main` is
-only for the case when OLC cannot be used without it, and the owner decides. We do not start our own
-version of Orbiter (decision 1).
+If OLC needs something that Orbiter 2026 does not have, we choose in this order (decision 64): do it with
+the plugin's own means; postpone the feature; ask the Orbiter developers for an API (the core does not
+accept code written by AI, decision 63). OLC does not move to `main`. Our own build of Orbiter 2026 is a
+last resort, and the owner decides on it.
 
 Tasks 3.34–3.37 are opened by the main session once the release is out: it changes their status to
 `waiting`. Test builds (`rc`) do not count as the release.
@@ -732,6 +731,7 @@ seen in the observer's MFD; a new participant sees the mechanisms and frequencie
 | No. | Task | Where | Done when |
 |---|---|---|---|
 | 4.1 | Research: what the standard MFDs and the DeltaGlider change in the vessel and how it is read and set through the SDK; panel and cockpit clicks on the host for a vessel not in focus | Mac | A section in `ORBITER-INTERNALS.md`; a fork — a question to the owner |
+| 4.1a | Test the workaround for cockpit and panel clicks without a core change: replacing the method table of the client's vessel (`ORBITER-INTERNALS.md`, section 24; decision 64) | Windows | On a rig the plugin sees clicks in the DeltaGlider and Shuttle-A cockpits, the vessel itself works as before, the simulation exits without failures |
 | 4.2 | Protocol: the crew in the session table (owner and crew members), `OWNER_REQUEST` "join" and "leave", the crew in `OWNERSHIP` | Mac, core | Core tests: joining, leaving, the pilot leaving, the seat limit |
 | 4.3 | Navigator client: joining the crew, control cleared, single key presses by the owner's decision | Windows | On the rig the navigator is in the pilot's vessel, no takeover |
 | 4.4 | Syncing NAV frequencies and whatever 4.1 finds | Mac (core) + Windows | A frequency set by the navigator is seen by the pilot |

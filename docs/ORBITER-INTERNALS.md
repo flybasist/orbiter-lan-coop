@@ -1041,8 +1041,8 @@ A person writes the code and the description of a PR to Orbiter: they are not ac
 
 The owner's question: if release 2026 lacks changes OLC needs, is it worth shipping our own Orbiter build
 next to the plugin. The code of release 2026 was read (`df8e7281`, now the base commit; it differs from the
-former base `751567d5` only in `release.yml`) and compared with release 2024. Nothing was run on a rig. This is research, not a decision:
-decision 1 (a plugin, not a fork) is in force.
+former base `751567d5` only in `release.yml`) and compared with release 2024. Nothing was run on a rig. Decision 64 is based
+on this research.
 
 ### Size of the core
 
