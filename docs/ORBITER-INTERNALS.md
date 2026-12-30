@@ -470,7 +470,8 @@ project is checked regularly. Since 2026-12-30 (decision 62) the base is pinned 
      and an entry in `DECISIONS.md` after the answer.
 5. Look at the fork [OrbiterXR](https://github.com/OrbiterXR/orbiter-xr) (the subsection below) and add the
    outcome to the same line of the log.
-6. Moving the base commit (only by the owner's decision, see above): replace the hash in both language versions of `README.md` from `docs/`
+6. Look at the feedback on OLC: the forum thread and the issues (the subsection "Feedback from people" below), the outcome goes into the same line.
+7. Moving the base commit (only by the owner's decision, see above): replace the hash in both language versions of `README.md` from `docs/`
    (condition 3), this file, `SDK-CHEATSHEET.md`, `QUICKSTART.md`, `CREDITS.md`, `tools/package/THIRD-PARTY-NOTICES.txt`, the `ORBITER_COMMIT` variable in
    `.github/workflows/build.yml` (the full hash) and add a line to the log below.
 
@@ -491,6 +492,17 @@ owner, 2026-12-30), read only through `gh`: do not clone, do not build, write no
 
 The starting point: `main` at `4ea5445a`, the release `2027.1.0-beta3` (a pre-release). In it time acceleration is no
 longer dropped near another vessel.
+
+### Feedback from people
+
+We look once a day (the owner, 2026-12-30), read only: the owner answers people.
+
+- **The forum:** [the OLC thread](https://www.orbiter-forum.com/threads/43945/), messages newer than the last check. The
+  page is read in the built-in browser, without signing in.
+- **GitHub:** issues and PRs in OLC, new ones and those with new replies: `gh issue list -R flybasist/orbiter-lan-coop --state all`
+  and `gh pr list -R flybasist/orbiter-lan-coop --state all`.
+- **Any reply from a person** is reported to the main session at once: who, where, the point, a link. Nothing new —
+  "no feedback" in the log. If the forum could not be opened, write exactly that, not "no feedback".
 
 ### Check log
 
