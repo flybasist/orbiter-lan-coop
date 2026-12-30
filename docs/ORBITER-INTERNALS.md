@@ -460,17 +460,14 @@ project is checked regularly. Since 2026-12-30 (decision 62) the base is pinned 
 3. Pick what matters for OLC: `Orbitersdk/include/`, `Src/Orbiter/` (frame, time, input,
    vessel state, superstructures, collisions, scenarios, Launchpad, command line),
    `CMakeLists.txt` and `CMakePresets.json`, and also new releases, tags and milestones on GitHub.
-4. Sort it out:
-   - **nothing important** (documentation, CI, other people's add-ons) — move the base commit;
-   - **places from this map are affected** — check the line references in this file and in
-     `SDK-CHEATSHEET.md`, update the conclusions, then move the base commit;
+4. Sort it out. The base is pinned to the tag `2026` (decision 62), so no outcome moves it:
+   - **nothing important** (documentation, CI, other people's add-ons) — a line in the log;
+   - **places from this map are affected** — write in the log what changed and what it means for moving to
+     the next release. Do not recompute the line references: they belong to the base;
    - **the concept changes** (a new API that replaces our workaround; an SDK change
-     breaking compatibility; a maintainers' decision contradicting the OLC plan) — a question
-     to the owner in `QUESTIONS.md` and an entry in `DECISIONS.md` after the answer.
-   - **while the base is pinned to the tag `2026`** (decision 62) the first three outcomes do not move
-     the base: write the finding in the log and report only what changes the concept or needs a fix
-     (a release such as 2026.1 appeared, an SDK change, a decision against the plan). The base
-     moves to a 2026 fix only by the owner's decision.
+     breaking compatibility; a maintainers' decision contradicting the OLC plan) or **a fix of 2026 is
+     out** (for example, 2026.1) — a question to the owner in `QUESTIONS.md`, a report to the main session
+     and an entry in `DECISIONS.md` after the answer.
 5. Moving the base commit (only by the owner's decision, see above): replace the hash in both language versions of `README.md` from `docs/`
    (condition 3), this file, `SDK-CHEATSHEET.md`, `QUICKSTART.md`, `CREDITS.md`, `tools/package/THIRD-PARTY-NOTICES.txt`, the `ORBITER_COMMIT` variable in
    `.github/workflows/build.yml` (the full hash) and add a line to the log below.
