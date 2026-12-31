@@ -66,6 +66,10 @@ void HostLink::stop(const std::string& reason) {
             sendMessage(client, TcpType::Bye, body);
         }
         client.tcp.flush();
+        // As in ClientLink::stop: closing a socket with unread data makes Windows drop the BYE, and
+        // the client would take the end of the session for a lost connection.
+        TcpFrameReader unread;
+        client.tcp.receive(unread);
         client.tcp.close();
         if (client.welcomed) {
             table_.removePlayer(client.clientId, "", now_);  // the session ends: nothing to reserve
@@ -644,8 +648,20 @@ bool HostLink::reject(Client& client, RejectReason reason, const std::string& te
     return false;
 }
 
+void HostLink::returnVesselToPlayer(const std::string& player) {
+    for (const Client& client : clients_) {
+        if (client.welcomed && !client.observer && client.player == player &&
+            table_.vesselOwnedBy(client.clientId) == kNoVessel &&
+            table_.restoreHeldVessels(client.clientId, player, now_) > 0) {
+            log("OLC host: player '" + player + "' got their vessel back");
+            return;
+        }
+    }
+}
+
 void HostLink::dropClient(size_t index, const std::string& reason) {
     Client& client = clients_[index];
+    const std::string player = client.player;
     bool announceOwners = false;
     if (client.welcomed) {
         table_.removePlayer(client.clientId, client.player, now_);
@@ -661,6 +677,7 @@ void HostLink::dropClient(size_t index, const std::string& reason) {
     clients_.erase(clients_.begin() + static_cast<std::ptrdiff_t>(index));
     // The others learn that the leaver's vessels have no owner now.
     if (announceOwners) {
+        returnVesselToPlayer(player);  // the leaver is already out of the list
         broadcastOwnership();  // includes PLAYERS
     }
 }

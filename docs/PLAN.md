@@ -408,6 +408,22 @@ reaches a vessel on the host"; [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md), sec
 | 3.38 | Check OLC on a real computer with Windows 10 or 11 and a graphics card (one built into the processor is enough) on the available build: on the Orbiter 2026 release, and before it on the base commit, after a run on the rigs. After the release repeat it briefly on the round 2 package. It does not delay the handover to the club | The owner's computer | Installation, graphics and docking by the procedure work | stop: the owner is needed — a Windows computer |
 | 3.39 | Merge the branch into `main`, set the tag `v0.2`, hand the round 2 package to the club for the January tests (decisions 59, 60) | The owner | The club has the package | done (2026-12-31): the club has the package; the merge and the tag `v0.2` are done on 2026-12-30; the 0.2 package was frozen the same day and no longer changes (fixes go into the next package), a volunteer with a Windows computer gets the same one (3.38); the package is open to everyone in the [v0.2 release](https://github.com/flybasist/orbiter-lan-coop/releases/tag/v0.2), the owner wrote about it [on the Orbiter forum](https://www.orbiter-forum.com/threads/43945/) on 2026-12-30 |
 | 3.40 | From the club's feedback and the hardware check decide where OLC goes and write the questions to the Orbiter community | The owner, the main session | A decision in `DECISIONS.md`, the owner has the list of questions | waits for people: the club has the 0.2 package since 2026-12-31, the tests are in January 2027 |
+| 3.41 | The client reconnects by itself after a lost connection or a host failure, the protocol does not change | Mac (core) + rigs | The client comes back by itself, the pilot gets their vessel, the states match the host | done (2026-12-31): results below |
+
+**Results of task 3.41 (2026-12-31).** The host on Windows 11 and a client on Windows 10 without graphics, a client with
+a picture on Windows 11 ARM, Orbiter 2026. The clients went through a relay that stopped passing data on command.
+
+- **The connection was gone for 25 s.** The clients noticed it after 15 s and came back by themselves on the first
+  attempt after it was restored. The pilot got `GL-01` back. The host undocked the pair meanwhile, and the clients
+  repeated it. Before and after the break the median trajectory difference is 1.8 mm.
+- **The host process was ended while paused and started again.** Both clients came back, the pause ended, the time
+  followed the new host. In the first run the vessel went to the one who connected first; after a fix the previous
+  pilot gets it, checked by a repeated run.
+- **A break with landed vessels** (the Moon, Shuttle-A with cargo). The vessels stood in their places, the cargo stayed
+  on the vessel.
+- **The host ended the session itself.** The clients said so and made no attempts.
+
+Not checked on the rigs: a break for the flight director and a really pulled cable.
 
 **Results of task 3.0 (2026-11-18).** The wired Proxmox pair (host Windows 11, client Windows 10, without
 graphics), the recorded DeltaGlider flight, 180 s per set, RTT 0.3–0.5 ms:

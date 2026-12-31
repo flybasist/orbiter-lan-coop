@@ -123,6 +123,11 @@ public:
     State state() const { return state_; }
     const std::string& closeReason() const { return closeReason_; }
 
+    // Whether it makes sense to connect again after Closed: the connection was lost, the host did not
+    // answer or had no free slot. false - the host ended the session itself, refused this client
+    // for good (another version) or plays in another system. A new connection needs a new ClientLink.
+    bool canReconnect() const { return canReconnect_; }
+
     // ----- What the host sent -----
 
     const SessionTable& table() const { return table_; }
@@ -239,12 +244,13 @@ private:
     void sendMessage(TcpType type, const Writer& body);
     void handleUdp(double now);
     void sendPing(double now);
-    void close(const std::string& reason);
+    void close(const std::string& reason, bool canReconnect = false);
     void log(const std::string& line);
 
     ClientConfig config_;
     State state_ = State::Idle;
     std::string closeReason_;
+    bool canReconnect_ = false;
     double startedAt_ = 0.0;
     double lastHeard_ = 0.0;  // real time of the last TCP message or UDP packet from the host
 

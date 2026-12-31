@@ -40,6 +40,13 @@ constexpr double kDockRetrySeconds = 5.0;
 
 constexpr double kSecondsPerDay = 86400.0;
 
+// The pause between losing the connection (or a failed attempt) and the next attempt, seconds.
+constexpr double kReconnectPause = 5.0;
+
+// How long after the first states a link that was docked before the connection was lost may stay
+// without a DOCK from the host, seconds. Then it is undocked here too.
+constexpr double kStaleDockWait = 2.0;
+
 // How long the notice about classes that are not installed stays on screen, seconds.
 constexpr double kNoticeSeconds = 20.0;
 
@@ -52,6 +59,16 @@ bool hasThrust(const olc::VesselState& state) {
                        [](uint8_t level) { return level > 0; });
 }
 
+// Whether the vessel is attached to another one (cargo): then its parent moves it.
+bool isAttached(VESSEL* vessel) {
+    for (DWORD i = 0; i < vessel->AttachmentCount(true); i++) {
+        if (vessel->GetAttachmentStatus(vessel->GetAttachmentHandle(true, i))) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // Milliseconds from start to end for the latency log; -1 if the step was not reached.
 double stepMs(double start, double end) {
     return end >= 0.0 ? (end - start) * 1000.0 : -1.0;
@@ -60,10 +77,10 @@ double stepMs(double start, double end) {
 }  // namespace
 
 ClientSide::ClientSide(const Config& config, uint32_t scenarioId)
-    : config_(config), scenarioId_(scenarioId) {}
+    : config_(config), scenarioId_(scenarioId), link_(new olc::ClientLink()) {}
 
 bool ClientSide::start() {
-    olc::ClientConfig clientConfig;
+    olc::ClientConfig& clientConfig = clientConfig_;
     if (!olc::parseIpv4(config_.hostAddress, clientConfig.host.ip)) {
         oapiWriteLogV("OLC client: HostAddress '%s' is not an IPv4 address",
                       config_.hostAddress.c_str());
@@ -89,7 +106,7 @@ bool ClientSide::start() {
         oapiWriteLogV("OLC client: keymap.cfg not found, Orbiter's default keys are used");
     }
 
-    const bool started = link_.start(clientConfig, oapiGetSysTime());
+    const bool started = link_->start(clientConfig, oapiGetSysTime());
     flushLog();
     return started;
 }
@@ -98,7 +115,7 @@ void ClientSide::stop() {
     // The world is already deleted: the notice went with it, it is only forgotten here.
     notice_ = nullptr;
     summary_ = nullptr;
-    link_.stop("client session ended");
+    link_->stop("client session ended");
     flushLog();
     trace_.close();
 }
@@ -109,17 +126,25 @@ void ClientSide::tick(double now, bool paused) {
         longestFrame_ = (std::max)(longestFrame_, frameAt - lastFrameAt_);
     }
     lastFrameAt_ = frameAt;
-    link_.poll(now);
+    link_->poll(now);
+    if (link_->state() == olc::ClientLink::State::Closed) {
+        reconnect(now);
+    }
     // Deletions requested in the previous frame are carried out at its end.
     deletesThisFrame_ = 0;
 
     // ClientLink logs connecting and disconnecting itself.
-    if (link_.state() == olc::ClientLink::State::Ready && link_.hasWorld()) {
-        const double displayTime = link_.displayTime(now);
+    if (link_->state() == olc::ClientLink::State::Ready && link_->hasWorld()) {
+        if (reconnecting_) {
+            reconnecting_ = false;
+            showNotice("OLC: connected to the host again.");
+        }
+        const double displayTime = link_->displayTime(now);
         followTime(now, displayTime);
         if (!paused) {
             applyVesselChanges();
             applyDocks(now);
+            undockStaleLinks(now);
             applyFuel();
             collectLanded();
             applyStates(displayTime);
@@ -132,12 +157,14 @@ void ClientSide::tick(double now, bool paused) {
                 extrasRemoved_ = true;
             }
             // The focus at session start counts as a focus change: the pilot takes this vessel.
-            if (!focusChecked_) {
+            // After reconnecting the pilot takes back only their own vessel.
+            if (!focusChecked_ && afterReconnect_) {
+                takeOwnVesselBack();
+            } else if (!focusChecked_) {
                 onFocusChanged(oapiGetFocusObject());
             }
             followOwnership();
             sendInput(now);
-            updateNotice(now);
             updateSummary();
         }
         if (now >= nextStats_) {
@@ -147,16 +174,132 @@ void ClientSide::tick(double now, bool paused) {
             nextStats_ = now + kStatsInterval;
         }
     }
+    // Always: the notice about a lost connection must be seen without a connection, and on pause.
+    updateNotice(now);
     flushLog();
 }
 
+void ClientSide::reconnect(double now) {
+    if (reconnectAt_ < 0.0) {
+        // The first frame after the connection closed.
+        flushLog();
+        if (!link_->canReconnect()) {
+            if (!disconnectShown_) {
+                disconnectShown_ = true;
+                showNotice("OLC: disconnected: " + link_->closeReason() +
+                           ". This Orbiter now flies on its own.");
+            }
+            return;
+        }
+        reconnectAt_ = now + kReconnectPause;
+        if (!reconnecting_) {
+            reconnecting_ = true;
+            showNotice("OLC: no connection to the host: " + link_->closeReason() +
+                       ". Connecting again...");
+        }
+        return;
+    }
+    if (now < reconnectAt_) {
+        return;
+    }
+    reconnectAt_ = -1.0;
+    resetSession();
+    link_.reset(new olc::ClientLink());
+    link_->start(clientConfig_, now);  // a failure is seen in the next tick: the link is Closed
+}
+
+void ClientSide::resetSession() {
+    // The host may have restarted, so nothing tied to its vessel numbers stays. The vessels
+    // themselves stay: they are found again by name (vesselHandle).
+    for (const olc::Dock& link : dockedLinks_) {
+        OBJHANDLE a = vesselHandle(link.a);
+        OBJHANDLE b = vesselHandle(link.b);
+        if (a && b) {
+            staleLinks_.push_back({objectName(a), link.portA, objectName(b)});
+        }
+    }
+    staleLinksCheckAt_ = -1.0;
+    vessels_.clear();
+    bodies_.clear();
+    landedAt_.clear();
+    placeAgain_ = true;
+    placedAgain_.clear();
+    cannotCreate_.clear();
+    extrasRemoved_ = false;
+    focusChecked_ = false;
+    afterReconnect_ = true;
+    hadOwnVessel_ = false;
+    pendingDocks_.clear();
+    dockedLinks_.clear();
+    pendingAnims_.clear();
+    pendingNav_.clear();
+    navSent_ = false;
+    traceResolved_ = false;
+    requestedWarp_ = 0.0;
+    directorSynced_ = false;
+    keyDownAt_ = -1.0;
+    ownThrusting_ = false;
+}
+
+void ClientSide::takeOwnVesselBack() {
+    focusChecked_ = true;
+    uint16_t own = 0;
+    if (ownVesselName_.empty() || ownVessel(own)) {
+        return;  // the pilot had none, or the host has already given it back
+    }
+    // The host does not remember the pilot after its own restart or after a long absence: ask for the
+    // vessel if nobody has taken it.
+    const olc::VesselRecord* record = link_->table().findByName(ownVesselName_);
+    if (record && record->owner == olc::kNoOwner) {
+        link_->requestTake(record->netId);
+    }
+}
+
+void ClientSide::undockStaleLinks(double now) {
+    if (staleLinks_.empty()) {
+        return;
+    }
+    if (staleLinksCheckAt_ < 0.0) {
+        // The host sends DOCK for everything docked now right after the connection.
+        staleLinksCheckAt_ = now + config_.displayDelay + kStaleDockWait;
+        return;
+    }
+    if (now < staleLinksCheckAt_) {
+        return;
+    }
+    for (const StaleLink& link : staleLinks_) {
+        std::string nameA = link.vesselA;
+        std::string nameB = link.vesselB;
+        OBJHANDLE a = oapiGetVesselByName(&nameA[0]);
+        OBJHANDLE b = oapiGetVesselByName(&nameB[0]);
+        if (!a || !b) {
+            continue;
+        }
+        const bool stillDocked =
+            std::any_of(dockedLinks_.begin(), dockedLinks_.end(), [&](const olc::Dock& dock) {
+                OBJHANDLE dockA = vesselHandle(dock.a);
+                OBJHANDLE dockB = vesselHandle(dock.b);
+                return (dockA == a && dockB == b) || (dockA == b && dockB == a);
+            });
+        VESSEL* vessel = oapiGetVesselInterface(a);
+        if (!stillDocked && link.portA < vessel->DockCount() &&
+            vessel->GetDockStatus(vessel->GetDockHandle(link.portA)) == b) {
+            vessel->Undock(link.portA);
+            oapiWriteLogV("OLC client: '%s' and '%s' are no longer docked on the host", nameA.c_str(),
+                          nameB.c_str());
+        }
+    }
+    staleLinks_.clear();
+    staleLinksCheckAt_ = -1.0;
+}
+
 void ClientSide::followTime(double now, double displayTime) {
-    const double hostWarp = link_.hostWarp();
-    if (link_.isDirector()) {
+    const double hostWarp = link_->hostWarp();
+    if (link_->isDirector()) {
         directorTime(now);
     } else {
         // Pause follows the host.
-        const bool hostPaused = link_.hostPaused();
+        const bool hostPaused = link_->hostPaused();
         if (oapiGetPause() != hostPaused && now - lastPauseRequest_ > kPauseRequestPause) {
             oapiSetPause(hostPaused);
             lastPauseRequest_ = now;
@@ -178,7 +321,7 @@ void ClientSide::followTime(double now, double displayTime) {
 
     // Sim time: the whole client world lags behind the host by the display delay (PROTOCOL.md,
     // section 8), so the target is the MJD of display time.
-    const double targetMjd = link_.hostMjdAt(displayTime);
+    const double targetMjd = link_->hostMjdAt(displayTime);
     const double error = (oapiGetSimMJD() - targetMjd) * kSecondsPerDay;
     const double limit = config_.timeSyncThreshold * (std::max)(1.0, hostWarp);
     if (std::fabs(error) > limit && now - lastTimeJump_ > kTimeJumpPause) {
@@ -202,8 +345,8 @@ void ClientSide::directorTime(double now) {
         // The director pressed pause or changed the warp: ask the host, the answer comes back in
         // WORLD_STATE. Until then the host's old values must not overwrite the director's choice.
         oapiWriteLogV("OLC client: director change seen, pause %d->%d, warp x%g->x%g, host x%g",
-                      directorPaused_ ? 1 : 0, paused ? 1 : 0, directorWarp_, warp, link_.hostWarp());
-        link_.sendTimeRequest(paused, warp);
+                      directorPaused_ ? 1 : 0, paused ? 1 : 0, directorWarp_, warp, link_->hostWarp());
+        link_->sendTimeRequest(paused, warp);
         directorPaused_ = paused;
         directorWarp_ = warp;
         directorRequestAt_ = now;
@@ -212,8 +355,8 @@ void ClientSide::directorTime(double now) {
         return;
     }
 
-    const bool hostPaused = link_.hostPaused();
-    const double hostWarp = link_.hostWarp();
+    const bool hostPaused = link_->hostPaused();
+    const double hostWarp = link_->hostWarp();
     const bool hostAgrees = hostPaused == directorPaused_ && std::fabs(hostWarp - directorWarp_) <= 1e-6;
     if (directorSynced_ && !hostAgrees && now - directorRequestAt_ < kDirectorAnswerWait) {
         return;  // the request is on its way
@@ -235,7 +378,7 @@ void ClientSide::directorTime(double now) {
 void ClientSide::applyFuel() {
     // Fuel before thruster levels: the core zeroes a thruster with an empty tank
     // (ORBITER-INTERNALS.md, section 17).
-    for (const olc::VesselFuel& fuel : link_.takeFuel()) {
+    for (const olc::VesselFuel& fuel : link_->takeFuel()) {
         OBJHANDLE handle = vesselHandle(fuel.netId);
         if (!handle) {
             continue;
@@ -255,7 +398,7 @@ void ClientSide::collectLanded() {
     // The landing place is remembered and applied in applyStates when display time reaches
     // the landing: LANDED arrives at once, but the client shows the world with a delay. If the
     // vessel is put down earlier, the very next frame imposes flight from the buffer again.
-    for (const olc::Landed& message : link_.takeLanded()) {
+    for (const olc::Landed& message : link_->takeLanded()) {
         landedAt_[message.netId] = message;
     }
 }
@@ -277,7 +420,7 @@ void ClientSide::putOnSurface(VESSEL* vessel, OBJHANDLE body, const olc::Landed&
 }
 
 void ClientSide::applyDocks(double now) {
-    for (const olc::Dock& dock : link_.takeDocks()) {
+    for (const olc::Dock& dock : link_->takeDocks()) {
         pendingDocks_.push_back({dock, now + config_.displayDelay});
     }
     while (!pendingDocks_.empty() && pendingDocks_.front().applyAt <= now) {
@@ -346,8 +489,9 @@ void ClientSide::applyStates(double displayTime) {
     // Trace: the vessel is looked up once, when the table has arrived.
     if (!traceResolved_ && !config_.traceVessel.empty()) {
         traceResolved_ = true;
-        const olc::VesselRecord* record = link_.table().findByName(config_.traceVessel);
-        if (record && trace_.open(config_.traceFile)) {
+        const olc::VesselRecord* record = link_->table().findByName(config_.traceVessel);
+        // After reconnecting the file is still open and goes on.
+        if (record && (trace_.isOpen() || trace_.open(config_.traceFile))) {
             traceNetId_ = record->netId;
             oapiWriteLogV("OLC client: tracing '%s' to %s", config_.traceVessel.c_str(),
                           config_.traceFile.c_str());
@@ -357,12 +501,12 @@ void ClientSide::applyStates(double displayTime) {
     }
 
     const std::map<uint16_t, uint16_t> leaders = dockLeaders();
-    for (const olc::VesselEntry& entry : link_.table().vesselEntries()) {
+    for (const olc::VesselEntry& entry : link_->table().vesselEntries()) {
         auto bundle = leaders.find(entry.netId);
         const bool inBundle = bundle != leaders.end();
         olc::VesselState state;
         bool starved = false;
-        if (!link_.sampleVessel(entry.netId, displayTime, state, starved)) {
+        if (!link_->sampleVessel(entry.netId, displayTime, state, starved)) {
             continue;  // no packets for this vessel yet
         }
         OBJHANDLE body = bodyHandle(state.refBody);
@@ -400,15 +544,19 @@ void ClientSide::applyStates(double displayTime) {
             }
 
             if (traceResolved_ && trace_.isOpen() && entry.netId == traceNetId_) {
-                trace_.write(link_.hostMjdAt(displayTime), objectName(body).c_str(),
+                trace_.write(link_->hostMjdAt(displayTime), objectName(body).c_str(),
                              state.rpos.x, state.rpos.y, state.rpos.z, starved);
             }
-        } else if (!(vessel->GetFlightStatus() & 1)) {
+        } else if (!(vessel->GetFlightStatus() & 1) ||
+                   (placeAgain_ && placedAgain_.count(entry.netId) == 0 && !isAttached(vessel))) {
             // Landed on the host but not yet on the client: put it down once
             // (ORBITER-INTERNALS.md, section 6). After that the core holds the landed vessel itself.
+            // After reconnecting every landed vessel is put down once more: while there was no
+            // connection it may have flown to another place.
             auto place = landedAt_.find(entry.netId);
             if (place != landedAt_.end()) {
                 putOnSurface(vessel, body, place->second);
+                placedAgain_.insert(entry.netId);
             }
         }
 
@@ -417,7 +565,7 @@ void ClientSide::applyStates(double displayTime) {
             const bool thrusting = hasThrust(state);
             const double now = wallClock();
             olc::VesselState newest;
-            if (keyDownAt_ >= 0.0 && stateAt_ < 0.0 && link_.latestVessel(own, newest) &&
+            if (keyDownAt_ >= 0.0 && stateAt_ < 0.0 && link_->latestVessel(own, newest) &&
                 hasThrust(newest)) {
                 stateAt_ = now;  // seen in this frame; it may have arrived up to a frame earlier
             }
@@ -449,7 +597,7 @@ OBJHANDLE ClientSide::vesselHandle(uint16_t netId) {
     if (found != vessels_.end()) {
         return found->second;
     }
-    const olc::VesselRecord* record = link_.table().findById(netId);
+    const olc::VesselRecord* record = link_->table().findById(netId);
     if (!record) {
         return nullptr;
     }
@@ -462,7 +610,7 @@ OBJHANDLE ClientSide::vesselHandle(uint16_t netId) {
 }
 
 OBJHANDLE ClientSide::createVessel(uint16_t netId, const olc::VesselState& state, OBJHANDLE body) {
-    const olc::VesselRecord* record = link_.table().findById(netId);
+    const olc::VesselRecord* record = link_->table().findById(netId);
     if (!record || cannotCreate_.count(netId) > 0) {
         return nullptr;
     }
@@ -565,10 +713,10 @@ void ClientSide::updateNotice(double now) {
 }
 
 void ClientSide::updateSummary() {
-    if (!link_.isDirector()) {
+    if (!link_->isDirector()) {
         return;  // only the flight director sees the player summary
     }
-    const std::string text = olc::formatPlayerSummary(link_.players(), link_.table());
+    const std::string text = olc::formatPlayerSummary(link_->players(), link_->table());
     if (text.empty() || text == summaryText_) {
         return;  // nothing to show or nothing changed (PLAYERS arrives every 2 s)
     }
@@ -582,8 +730,8 @@ void ClientSide::updateSummary() {
 }
 
 bool ClientSide::ownVessel(uint16_t& netId) const {
-    for (const olc::VesselEntry& entry : link_.table().vesselEntries()) {
-        if (link_.table().isControlledBy(entry.netId, link_.clientId())) {
+    for (const olc::VesselEntry& entry : link_->table().vesselEntries()) {
+        if (link_->table().isControlledBy(entry.netId, link_->clientId())) {
             netId = entry.netId;
             return true;
         }
@@ -593,16 +741,16 @@ bool ClientSide::ownVessel(uint16_t& netId) const {
 
 void ClientSide::onFocusChanged(OBJHANDLE vessel) {
     // Before the vessel list has arrived, the start focus is checked later from tick.
-    if (link_.state() != olc::ClientLink::State::Ready || !vessel) {
+    if (link_->state() != olc::ClientLink::State::Ready || !vessel) {
         return;
     }
     focusChecked_ = true;
-    const olc::VesselRecord* record = link_.table().findByName(objectName(vessel));
+    const olc::VesselRecord* record = link_->table().findByName(objectName(vessel));
     if (!record) {
         return;  // not a host vessel
     }
-    if (link_.isObserver()) {
-        showNotice(link_.isDirector()
+    if (link_->isObserver()) {
+        showNotice(link_->isDirector()
                        ? "OLC: flight director - view only, pause and warp work for everybody."
                        : "OLC: observer - view only.");
         return;
@@ -611,19 +759,25 @@ void ClientSide::onFocusChanged(OBJHANDLE vessel) {
     if (ownVessel(own)) {
         if (own != record->netId) {
             showNotice("OLC: view only - your vessel is '" +
-                       link_.table().findById(own)->name + "'. Ctrl+Alt+U releases it.");
+                       link_->table().findById(own)->name + "'. Ctrl+Alt+U releases it.");
         }
         return;
     }
     if (record->owner == olc::kNoOwner) {
-        link_.requestTake(record->netId);  // the answer comes as OWNERSHIP or OWNER_DENIED
+        link_->requestTake(record->netId);  // the answer comes as OWNERSHIP or OWNER_DENIED
     } else {
         showNotice("OLC: view only - '" + record->name + "' is flown by another pilot.");
     }
 }
 
 void ClientSide::onKeyboard(char kstate[256]) {
-    if (link_.state() != olc::ClientLink::State::Ready) {
+    if (reconnecting_) {
+        // The local copy is not flown either: the host's state replaces it in a moment.
+        heldKeys_ = 0;
+        keymap_.clearControlKeys(kstate);
+        return;
+    }
+    if (link_->state() != olc::ClientLink::State::Ready) {
         return;
     }
     const uint32_t before = heldKeys_;
@@ -644,7 +798,7 @@ void ClientSide::onKeyboard(char kstate[256]) {
 
 void ClientSide::onKeyPressed(DWORD key, const char kstate[256]) {
     uint16_t own = 0;
-    if (link_.state() != olc::ClientLink::State::Ready || !ownVessel(own) ||
+    if (link_->state() != olc::ClientLink::State::Ready || !ownVessel(own) ||
         vesselHandle(own) != oapiGetFocusObject() || key > 0xFF) {
         return;
     }
@@ -663,15 +817,15 @@ void ClientSide::onKeyPressed(DWORD key, const char kstate[256]) {
     if (KEYMOD_SHIFT(kstate)) mods |= 0x01;
     if (KEYMOD_CONTROL(kstate)) mods |= 0x02;
     if (KEYMOD_ALT(kstate)) mods |= 0x04;
-    link_.sendKey(own, static_cast<uint8_t>(key), mods);
+    link_->sendKey(own, static_cast<uint8_t>(key), mods);
     keyPresses_++;
 }
 
 void ClientSide::requestSave() {
-    if (!link_.isDirector()) {
+    if (!link_->isDirector()) {
         return;
     }
-    link_.sendSaveRequest();
+    link_->sendSaveRequest();
     oapiWriteLogV("OLC client: asking the host to save the world");
 }
 
@@ -701,7 +855,7 @@ void ClientSide::sendInput(double now) {
         input.lin[2] = axis(THGROUP_ATT_FORWARD, THGROUP_ATT_BACK);
     }
     // At most 60 times per second (ClientLink).
-    if (link_.sendInput(input, now) && keyDownAt_ >= 0.0 && inputSentAt_ < 0.0 &&
+    if (link_->sendInput(input, now) && keyDownAt_ >= 0.0 && inputSentAt_ < 0.0 &&
         (input.keys & olc::kInputFullMain) != 0) {
         inputSentAt_ = wallClock();
     }
@@ -709,8 +863,8 @@ void ClientSide::sendInput(double now) {
 
 void ClientSide::releaseOwnVessel() {
     uint16_t own = 0;
-    if (link_.state() == olc::ClientLink::State::Ready && ownVessel(own)) {
-        link_.requestRelease(own);
+    if (link_->state() == olc::ClientLink::State::Ready && ownVessel(own)) {
+        link_->requestRelease(own);
     }
 }
 
@@ -718,18 +872,20 @@ void ClientSide::followOwnership() {
     uint16_t own = 0;
     const bool hasOwn = ownVessel(own);
     if (hasOwn && (!hadOwnVessel_ || own != lastOwnVessel_)) {
-        const std::string name = link_.table().findById(own)->name;
+        const std::string name = link_->table().findById(own)->name;
+        ownVesselName_ = name;
         showNotice("OLC: you fly '" + name + "'. Ctrl+Alt+U releases it.");
         oapiWriteLogV("OLC client: flying '%s'", name.c_str());
     } else if (!hasOwn && hadOwnVessel_) {
+        ownVesselName_.clear();
         showNotice("OLC: your vessel is released. Focus a free vessel (F3) to take it.");
         oapiWriteLogV("OLC client: vessel released");
     }
     hadOwnVessel_ = hasOwn;
     lastOwnVessel_ = own;
 
-    for (const olc::OwnerDenied& denied : link_.takeOwnerDenials()) {
-        const olc::VesselRecord* record = link_.table().findById(denied.netId);
+    for (const olc::OwnerDenied& denied : link_->takeOwnerDenials()) {
+        const olc::VesselRecord* record = link_->table().findById(denied.netId);
         const std::string name = record ? record->name : "vessel";
         std::string reason;
         switch (static_cast<olc::OwnerResult>(denied.reason)) {
@@ -760,7 +916,7 @@ void ClientSide::removeExtraVessels() {
     const DWORD count = oapiGetVesselCount();
     for (DWORD i = 0; i < count; i++) {
         OBJHANDLE handle = oapiGetVesselByIndex(static_cast<int>(i));
-        if (!link_.table().findByName(objectName(handle))) {
+        if (!link_->table().findByName(objectName(handle))) {
             extra.push_back(handle);
         }
     }
@@ -771,7 +927,7 @@ void ClientSide::removeExtraVessels() {
 
 void ClientSide::applyVesselChanges() {
     // New vessels need nothing here: applyStates creates them once their state is known.
-    for (const olc::VesselChange& change : link_.takeVesselChanges()) {
+    for (const olc::VesselChange& change : link_->takeVesselChanges()) {
         if (change.added) {
             continue;
         }
@@ -800,7 +956,7 @@ OBJHANDLE ClientSide::bodyHandle(uint16_t netId) {
         return found->second;
     }
     OBJHANDLE handle = nullptr;
-    for (const olc::BodyEntry& body : link_.bodies()) {
+    for (const olc::BodyEntry& body : link_->bodies()) {
         if (body.netId == netId) {
             std::string name = body.name;
             handle = oapiGetGbodyByName(&name[0]);
@@ -815,13 +971,13 @@ OBJHANDLE ClientSide::bodyHandle(uint16_t netId) {
 }
 
 void ClientSide::applyAnimations() {
-    for (const olc::AnimState& state : link_.takeAnimStates()) {
+    for (const olc::AnimState& state : link_->takeAnimStates()) {
         for (const olc::AnimValue& anim : state.anims) {
             pendingAnims_[state.netId][anim.index] = anim.value;
         }
     }
     for (auto entry = pendingAnims_.begin(); entry != pendingAnims_.end();) {
-        if (!link_.table().findById(entry->first)) {
+        if (!link_->table().findById(entry->first)) {
             entry = pendingAnims_.erase(entry);  // the vessel is gone
             continue;
         }
@@ -846,11 +1002,11 @@ void ClientSide::syncNav(double now) {
     uint16_t own = 0;
     const bool haveOwn = ownVessel(own);
     // Frequencies of the other vessels. The pilot's own ones are not set from the host: he is the source.
-    for (const olc::NavState& state : link_.takeNavStates()) {
+    for (const olc::NavState& state : link_->takeNavStates()) {
         pendingNav_[state.netId] = state;
     }
     for (auto entry = pendingNav_.begin(); entry != pendingNav_.end();) {
-        if (!link_.table().findById(entry->first)) {
+        if (!link_->table().findById(entry->first)) {
             entry = pendingNav_.erase(entry);  // the vessel is gone
             continue;
         }
@@ -883,7 +1039,7 @@ void ClientSide::syncNav(double now) {
     state.netId = own;
     readNav(oapiGetVesselInterface(handle), state);
     if (!navSent_ || navSentFor_ != own || !sameNav(sentNav_, state)) {
-        link_.sendNavState(state);
+        link_->sendNavState(state);
         sentNav_ = state;
         navSentFor_ = own;
         navSent_ = true;
@@ -901,12 +1057,12 @@ void ClientSide::onDeleteVessel(OBJHANDLE vessel) {
 }
 
 void ClientSide::logStats() {
-    const olc::ClientStats& stats = link_.stats();
+    const olc::ClientStats& stats = link_->stats();
     const double average = timeErrorCount_ > 0 ? timeErrorSum_ / static_cast<double>(timeErrorCount_) : 0.0;
     oapiWriteLogV("OLC client: rtt %.1f ms, world states %llu, dropped %llu, unknown vessels %llu, "
                   "starved %llu, sim time error avg %.3f s max %.3f s, time jumps %d, input sent %llu, "
                   "frames with control keys %llu, key presses sent %llu, animations applied %llu rejected %llu",
-                  link_.rtt() * 1000.0,
+                  link_->rtt() * 1000.0,
                   static_cast<unsigned long long>(stats.worldStatePackets),
                   static_cast<unsigned long long>(stats.droppedPackets),
                   static_cast<unsigned long long>(stats.unknownVessels),
@@ -922,7 +1078,7 @@ void ClientSide::logStats() {
 }
 
 void ClientSide::flushLog() {
-    for (const std::string& line : link_.takeLog()) {
+    for (const std::string& line : link_->takeLog()) {
         oapiWriteLogV("%s", line.c_str());
     }
 }

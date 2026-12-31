@@ -1,4 +1,4 @@
-// HostLink and ClientLink tests together: handshake, rejections, state broadcast, fuel,
+// HostLink and ClientLink tests together: handshake, rejections, reconnecting, state broadcast, fuel,
 // landing, vessels added and removed, ownership, INPUT, KEY, DOCK, SCENARIO, PING/PONG, NAT,
 // silence and disconnecting. Loopback 127.0.0.1 and port 0 (any free one) only.
 // All waiting is a poll + 1 ms pause loop with a time limit, so the test
@@ -1524,6 +1524,97 @@ void testSilence() {
 
 }  // namespace
 
+// What the client may try again and what it may not.
+void testCanReconnect() {
+    // Nobody listens: the host may be starting.
+    {
+        TestHost host;
+        CHECK(host.start());
+        olc::ClientConfig config = makeClientConfig(host);
+        host.link.stop("test");
+        olc::ClientLink client;
+        client.start(config, now());
+        CHECK(waitFor(host.link, {&client},
+                      [&] { return client.state() == olc::ClientLink::State::Closed; }, 7.0));
+        CHECK(client.canReconnect());
+    }
+    // The host ended the session itself.
+    {
+        TestHost host;
+        CHECK(host.start());
+        fillHost(host);
+        olc::ClientLink client;
+        CHECK(client.start(makeClientConfig(host), now()));
+        CHECK(waitFor(host.link, {&client},
+                      [&] { return client.state() == olc::ClientLink::State::Ready; }));
+        host.link.stop("host session ended");
+        CHECK(waitFor(host.link, {&client},
+                      [&] { return client.state() == olc::ClientLink::State::Closed; }));
+        CHECK(!client.canReconnect());
+    }
+    // Another Orbiter version: trying again changes nothing.
+    {
+        TestHost host;
+        CHECK(host.start());
+        olc::ClientConfig config = makeClientConfig(host);
+        config.orbiterVersion = kOrbiterVersion + 1;
+        olc::ClientLink client;
+        CHECK(client.start(config, now()));
+        CHECK(waitFor(host.link, {&client},
+                      [&] { return client.state() == olc::ClientLink::State::Closed; }));
+        CHECK(!client.canReconnect());
+    }
+    // No free slot: one may appear.
+    {
+        TestHost host(2);
+        CHECK(host.start());
+        fillHost(host);
+        olc::ClientLink first;
+        olc::ClientLink second;
+        CHECK(first.start(makeClientConfig(host), now()));
+        CHECK(waitFor(host.link, {&first},
+                      [&] { return first.state() == olc::ClientLink::State::Ready; }));
+        CHECK(second.start(makeClientConfig(host), now()));
+        CHECK(waitFor(host.link, {&first, &second},
+                      [&] { return second.state() == olc::ClientLink::State::Closed; }));
+        CHECK(second.canReconnect());
+    }
+}
+
+// The pilot comes back while the host still holds the old, silent connection: the vessel moves to
+// the new one as soon as the old one is dropped.
+void testReconnectBeforeHostNotices() {
+    TestHost host;
+    CHECK(host.start());
+    fillHost(host);
+    olc::ClientLink oldLink;
+    CHECK(takeIss(host, oldLink));  // connects too
+    const uint16_t iss = host.table.findByName("ISS")->netId;
+
+    // From here on the old link is not polled: it is silent, but its connection stays open.
+    olc::ClientLink newLink;
+    CHECK(newLink.start(makeClientConfig(host), now()));
+    CHECK(waitFor(host.link, {&newLink},
+                  [&] { return newLink.state() == olc::ClientLink::State::Ready; }));
+    CHECK(host.table.isControlledBy(iss, oldLink.clientId()));
+
+    // Time goes forward in two jumps shorter than kSilenceTimeout: the new link answers after each,
+    // the old one stays silent through both.
+    for (double ahead : {10.0, 20.0}) {
+        for (int i = 0; i < 50; i++) {
+            newLink.poll(now() + ahead);
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            // The host's clock moves after the client's packets have arrived.
+            if (i > 10) {
+                host.link.poll(now() + ahead);
+            }
+        }
+    }
+    CHECK(newLink.table().isControlledBy(iss, newLink.clientId()));
+    CHECK(host.table.isControlledBy(iss, newLink.clientId()));
+    CHECK(newLink.state() == olc::ClientLink::State::Ready);
+}
+
 int main() {
     CHECK(olc::startNetwork());
     testHandshake();
@@ -1560,6 +1651,8 @@ int main() {
     testBadUdp();
     testSilence();
     testConnectionRefused();
+    testCanReconnect();
+    testReconnectBeforeHostNotices();
     olc::stopNetwork();
     return checkResult();
 }

@@ -4,7 +4,13 @@
 
 ## Unreleased (branch `dev-0.3`)
 
-No changes in the plugin yet.
+The protocol is the same, version 7.
+
+- **The client comes back by itself after a lost connection** (task 3.41): it connects again every 5 seconds, says so
+  on the screen and asks for its own vessel. Orbiter no longer has to be restarted, also after a host failure.
+- **The host gives the vessel to the pilot who came back**, even if it noticed the loss of the old connection later.
+- **The host's goodbye is not lost:** on Windows a client could take the end of the session for a lost connection.
+- **Documents:** other multiplayer projects are described with respect and more precisely (decision 66).
 
 ## v0.2 — The official Orbiter 2026, the Moon and the squadron (2026-12-30)
 

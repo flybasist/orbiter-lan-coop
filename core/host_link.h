@@ -264,6 +264,9 @@ private:
     // Remembers the address the PING of client clientId came from (UDP for it goes there) and the
     // round trip time rttMs from that PING.
     void learnUdpAddress(uint8_t clientId, const Endpoint& from, uint16_t rttMs);
+    // A pilot may reconnect before the host notices that the old connection is gone. Then the new
+    // connection comes without the vessel; it gets it here, when the old one is dropped.
+    void returnVesselToPlayer(const std::string& player);
     void dropClient(size_t index, const std::string& reason);
     void log(const std::string& line);
 

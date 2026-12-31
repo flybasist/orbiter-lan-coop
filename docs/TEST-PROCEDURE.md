@@ -138,7 +138,7 @@ Pilot 1 presses `Ctrl+D`, both back off (`Num 9` in translation mode).
 2. Pilot 1 watches `GL-02`. Within a minute pilot 2 starts Orbiter again and presses "Connect"
    with the same name, then F3 → `GL-02`.
 3. If the network cable of computer 2 can be pulled — repeat with the cable instead of closing:
-   after 15 seconds the server disconnects pilot 2; then plug the cable back and connect.
+   after 15 seconds the server disconnects pilot 2; then plug the cable back. OLC connects by itself, do not restart Orbiter.
 
 **Expected:** without its pilot `GL-02` does not keep firing its engines by itself; the pilot who comes
 back with the same name gets `GL-02` back. 60 seconds after leaving, the vessel becomes free.

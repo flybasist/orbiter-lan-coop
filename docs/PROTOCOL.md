@@ -85,6 +85,13 @@ disconnects the client (its vessel stays with it for 60 s, as after a broken con
 closes the connection. This way a frozen computer or a pulled cable, which leave the TCP connection
 open, do not hold a place and a vessel forever.
 
+**Reconnecting.** There are no separate messages for it: the client opens a new connection and goes
+through the usual handshake. The plugin does it by itself every 5 s if the connection is lost, the host
+does not answer or there is no free slot. After the host's `BYE` and after other `REJECT` reasons there
+are no attempts. The vessel comes back by the pilot's name. If the host still holds the old connection,
+the vessel moves to the new one as soon as the old one is closed. If the host was started again and does
+not remember the pilots, the client asks for its previous vessel with `OWNER_REQUEST`.
+
 ## 4. Headers
 
 **TCP** is a stream, so every message starts with a length:

@@ -28,11 +28,15 @@
 // The pilot's own vessel (decision 35): focusing a free vessel while having none asks the host
 // for it; the vessel stays the pilot's until Ctrl+Alt+U or leaving. Someone else's vessel in
 // focus is view only.
-// Messages for the pilot (missing classes, ownership) are shown on screen for kNoticeSeconds.
+// A lost connection is restored by the client itself: every kReconnectPause seconds it connects again
+// until it succeeds or the session ends. Meanwhile the vessels fly on by themselves and the control keys
+// do nothing. No attempts are made if the host ended the session itself or refused this client for good.
+// Messages for the pilot (missing classes, ownership, the connection) are shown on screen for kNoticeSeconds.
 #pragma once
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <vector>
@@ -84,6 +88,14 @@ public:
     void requestSave();
 
 private:
+    // The link is Closed: plans the next attempt or starts it; tells the pilot what happens.
+    void reconnect(double now);
+    // Forgets everything tied to the previous connection.
+    void resetSession();
+    // After reconnecting: asks for the vessel the pilot had before, if the host has not given it back.
+    void takeOwnVesselBack();
+    // Undocks the pairs that the host undocked while there was no connection.
+    void undockStaleLinks(double now);
     void followTime(double now, double displayTime);
     // The flight director's pause and time acceleration: a change made in this Orbiter goes to the
     // host (TIME_REQUEST); changes the host makes itself (its console) are followed.
@@ -133,7 +145,21 @@ private:
 
     Config config_;
     uint32_t scenarioId_;
-    olc::ClientLink link_;
+    olc::ClientConfig clientConfig_;         // for connecting again
+    std::unique_ptr<olc::ClientLink> link_;  // never nullptr; a new one for each connection
+    bool reconnecting_ = false;              // the connection is lost, attempts go on
+    bool disconnectShown_ = false;           // the notice about the final disconnection was shown
+    double reconnectAt_ = -1.0;              // time of the next attempt; < 0 - not planned
+    // Pairs docked here when the connection was lost, by name: the host may have undocked them since.
+    struct StaleLink {
+        std::string vesselA;
+        uint8_t portA;
+        std::string vesselB;
+    };
+    std::vector<StaleLink> staleLinks_;
+    double staleLinksCheckAt_ = -1.0;        // when they are compared with the host's; < 0 - not planned
+    bool placeAgain_ = false;                // after reconnecting: put landed vessels down once more
+    std::set<uint16_t> placedAgain_;         // net_id already put down since then
     std::map<uint16_t, OBJHANDLE> vessels_;  // net_id → client vessel (nullptr - none)
     std::map<uint16_t, OBJHANDLE> bodies_;   // body net_id → client body
     std::map<uint16_t, olc::Landed> landedAt_;  // net_id → last landing place from LANDED
@@ -149,6 +175,8 @@ private:
     bool focusChecked_ = false;             // the start focus was checked (onFocusChanged)
     bool hadOwnVessel_ = false;             // the pilot had a vessel at the last check
     uint16_t lastOwnVessel_ = 0;
+    std::string ownVesselName_;             // the pilot's vessel, also while there is no connection
+    bool afterReconnect_ = false;           // this connection is not the first one
     struct PendingDock {
         olc::Dock dock;
         double applyAt;  // real time

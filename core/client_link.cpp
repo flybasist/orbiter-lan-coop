@@ -42,7 +42,7 @@ bool ClientLink::start(const ClientConfig& config, double now) {
     log("OLC client: connecting to " + endpointToString(config.host));
 
     if (!tcp_.startConnect(config.host)) {
-        close("cannot start connection");
+        close("cannot start connection", true);
         return false;
     }
 
@@ -79,12 +79,13 @@ void ClientLink::stop(const std::string& reason) {
     close(reason);
 }
 
-void ClientLink::close(const std::string& reason) {
+void ClientLink::close(const std::string& reason, bool canReconnect) {
     if (state_ == State::Closed) {
         return;
     }
     state_ = State::Closed;
     closeReason_ = reason;
+    canReconnect_ = canReconnect;
     tcp_.close();
     udp_.close();
     log("OLC client: disconnected (" + reason + ")");
@@ -119,16 +120,16 @@ void ClientLink::poll(double now) {
         return;
     }
     if (!connected) {
-        close(welcomed_ ? "connection lost" : "connection refused");
+        close(welcomed_ ? "connection lost" : "connection refused", true);
         return;
     }
     double timeout = config_.scenarioId == kNoScenario ? kScenarioTimeout : kConnectTimeout;
     if (!welcomed_ && now - startedAt_ > timeout) {
-        close("connection timeout");
+        close("connection timeout", true);
         return;
     }
     if (!tcp_.flush()) {
-        close(welcomed_ ? "connection lost" : "connection refused");
+        close(welcomed_ ? "connection lost" : "connection refused", true);
         return;
     }
 
@@ -137,7 +138,7 @@ void ClientLink::poll(double now) {
         // Checked after the sockets are read, as on the host (kSilenceTimeout).
         if (now - lastHeard_ > kSilenceTimeout) {
             close("nothing heard from the host for " +
-                  std::to_string(static_cast<int>(kSilenceTimeout)) + " s");
+                  std::to_string(static_cast<int>(kSilenceTimeout)) + " s", true);
             return;
         }
         if (now >= nextPing_) {
@@ -315,7 +316,10 @@ void ClientLink::handleReject(Reader& reader) {
         close("rejected by host");
         return;
     }
-    close("rejected by host: " + reject.text);
+    // A slot may become free: also our own one, if the host has not yet noticed that the previous
+    // connection of this client is gone.
+    close("rejected by host: " + reject.text,
+          reject.reason == static_cast<uint8_t>(RejectReason::NoFreeSlots));
 }
 
 void ClientLink::handleVessels(Reader& reader, double now) {

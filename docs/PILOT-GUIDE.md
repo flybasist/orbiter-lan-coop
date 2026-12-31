@@ -45,7 +45,8 @@ The keys are the same as in ordinary Orbiter (the layout comes from `keymap.cfg`
 | Camera | Works as usual |
 | Positions of the mechanisms (gear `G`, cone `K`) and NAV frequencies | All participants see them: the pilot's vessel is in the same state for them |
 
-If the connection is lost, the vessel stays with the pilot for 60 seconds and the controls are released.
+If the connection is lost, do not press anything: OLC connects again by itself every 5 seconds and says so on the
+screen. The vessel stays with the pilot for 60 seconds, the controls are released.
 
 ## 4. What to write down
 
