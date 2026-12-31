@@ -26,7 +26,7 @@ The information was collected on 4–5 November 2026. Code numbers are for the O
 - Documentation: user and add-on developer manuals (`Doc/`), doxygen in the
   SDK headers. The internal structure of the core is not described anywhere.
 
-## 2. Past multiplayer attempts
+## 2. Other multiplayer projects
 
 | Project | Years | How it works | Outcome |
 |---|---|---|---|
@@ -35,9 +35,10 @@ The information was collected on 4–5 November 2026. Code numbers are for the O
 | Multiplayer Lite | ~2024 | A web server + a client plugin, session synchronization | Simple synchronization, not a shared flight |
 | Project Hamac, IRCMFD, Multiorb | various | Experimental | Abandoned |
 
-The common problem: each computer has its own physics, so the worlds drift apart, and docking
-vessels of different players and time acceleration work poorly. None of the solutions works
-with Orbiter 2024 x64.
+In OMP each computer computes the physics of its own vessel. With this design the worlds slowly
+drift apart, so docking vessels of different players and time acceleration are hard to do.
+We have not run the other projects or studied their code; whether they work with Orbiter 2024
+and 2026 x64 is not checked. OMX is still being developed.
 
 What makes OLC different: one physics on the host; a modern Orbiter with an open core where
 hooks can be proposed; a narrow goal — a LAN, 2–4 people.
