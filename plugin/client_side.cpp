@@ -703,7 +703,8 @@ void ClientSide::updateNotice(double now) {
         }
         oapiAnnotationSetText(notice_, &noticeText_[0]);
         noticeShownAt_ = now;
-    } else if (now - noticeShownAt_ > kNoticeSeconds) {
+    } else if (!reconnecting_ && now - noticeShownAt_ > kNoticeSeconds) {
+        // The notice about the lost connection stays until the connection is back.
         if (notice_) {
             oapiDelAnnotation(notice_);
             notice_ = nullptr;

@@ -31,7 +31,8 @@
 // A lost connection is restored by the client itself: every kReconnectPause seconds it connects again
 // until it succeeds or the session ends. Meanwhile the vessels fly on by themselves and the control keys
 // do nothing. No attempts are made if the host ended the session itself or refused this client for good.
-// Messages for the pilot (missing classes, ownership, the connection) are shown on screen for kNoticeSeconds.
+// Messages for the pilot (missing classes, ownership, the connection) are shown on screen for kNoticeSeconds;
+// the one about a lost connection stays until it is back.
 #pragma once
 
 #include <cstdint>

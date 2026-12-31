@@ -423,7 +423,11 @@ a picture on Windows 11 ARM, Orbiter 2026. The clients went through a relay that
   on the vessel.
 - **The host ended the session itself.** The clients said so and made no attempts.
 
-Not checked on the rigs: a break for the flight director and a really pulled cable.
+- **A break for the flight director**, at ×10 and while paused. Without the connection their Orbiter changed the warp and
+  ended the pause; after coming back it took the host's values and controlled the time for everybody again. The notice
+  about the lost connection now stays until the connection is back: before, it disappeared after 20 s.
+
+Not checked on the rigs: a really pulled cable.
 
 **Results of task 3.0 (2026-11-18).** The wired Proxmox pair (host Windows 11, client Windows 10, without
 graphics), the recorded DeltaGlider flight, 180 s per set, RTT 0.3–0.5 ms:
