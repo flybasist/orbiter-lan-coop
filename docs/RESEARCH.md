@@ -31,7 +31,7 @@ The information was collected on 4–5 November 2026. Code numbers are for the O
 | Project | Years | How it works | Outcome |
 |---|---|---|---|
 | OMP (Orbiter Multiplayer Project) | 2006–2017 | A "universe" server + clients; each computes the physics of its own vessel, states over UDP between clients, clock synchronization | Never finished, the last version OMP 2016 is for 32-bit Orbiter |
-| OMX | after OMP | A continuation of OMP, GPLv2 | Limited adoption |
+| OMX | after OMP | A continuation of OMP, GPLv2 | A persistent universe in real time, a different approach |
 | Multiplayer Lite | ~2024 | A web server + a client plugin, session synchronization | Simple synchronization, not a shared flight |
 | Project Hamac, IRCMFD, Multiorb | various | Experimental | Abandoned |
 
