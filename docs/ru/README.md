@@ -23,7 +23,7 @@ OLC — плагин для космосимулятора Orbiter, которы
 | [ORBITER-VERSIONS.md](ORBITER-VERSIONS.md) | Orbiter 2016, 2024 и сборка OLC: что изменилось, что такое OLC и его история — для испытателей |
 | [TEST-PROCEDURE.md](TEST-PROCEDURE.md) | Методика космических испытаний людьми: роли, что нажимать, что ожидаем, бланк отчёта |
 | [SMOOTHING.md](SMOOTHING.md) | Сглаживание движения: частота состояний, задержка буфера и способ интерполяции по результатам модели |
-| [RESEARCH.md](RESEARCH.md) | Исследование: Orbiter, прошлые попытки, Linux и macOS, лицензии, релизы |
+| [RESEARCH.md](RESEARCH.md) | Исследование: Orbiter, другие проекты мультиплеера, Linux и macOS, лицензии, релизы |
 | [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md) | Карта ядра Orbiter: то, на что опирается плагин, со ссылками на код |
 | [SDK-CHEATSHEET.md](SDK-CHEATSHEET.md) | Шпаргалка: какую функцию SDK вызвать для конкретной задачи и в чём подвох |
 | [SECURITY.md](SECURITY.md) | Что защищено, что нет и почему только LAN |

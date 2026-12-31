@@ -24,7 +24,7 @@ and what is next — `PLAN.md` and `CHANGELOG.md`.
 | [ORBITER-VERSIONS.md](ORBITER-VERSIONS.md) | Orbiter 2016, 2024 and the OLC build: what changed, what OLC is and its history — for testers |
 | [TEST-PROCEDURE.md](TEST-PROCEDURE.md) | The procedure of space tests by people: roles, what to press, what is expected, the report form |
 | [SMOOTHING.md](SMOOTHING.md) | Motion smoothing: state rate, buffer delay and interpolation method based on the model results |
-| [RESEARCH.md](RESEARCH.md) | Research: Orbiter, past attempts, Linux and macOS, licenses, releases |
+| [RESEARCH.md](RESEARCH.md) | Research: Orbiter, other multiplayer projects, Linux and macOS, licenses, releases |
 | [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md) | Map of the Orbiter core: what the plugin relies on, with references to the code |
 | [SDK-CHEATSHEET.md](SDK-CHEATSHEET.md) | Cheat sheet: which SDK function to call for a specific task and what the catch is |
 | [SECURITY.md](SECURITY.md) | What is protected, what is not, and why LAN only |

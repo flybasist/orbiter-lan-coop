@@ -28,17 +28,21 @@ The information was collected on 4–5 November 2026. Code numbers are for the O
 
 ## 2. Other multiplayer projects
 
-| Project | Years | How it works | Outcome |
+| Project | Years | How it works | What matters about it |
 |---|---|---|---|
-| OMP (Orbiter Multiplayer Project) | 2006–2017 | A "universe" server + clients; each computes the physics of its own vessel, states over UDP between clients, clock synchronization | Never finished, the last version OMP 2016 is for 32-bit Orbiter |
-| OMX | after OMP | A continuation of OMP, GPLv2 | A persistent universe in real time, a different approach |
-| Multiplayer Lite | ~2024 | A web server + a client plugin, session synchronization | Simple synchronization, not a shared flight |
-| Project Hamac, IRCMFD, Multiorb | various | Experimental | Abandoned |
+| OMP (Orbiter Multiplayer Project) | 2006–2017 | A "universe" server and clients; each computes the physics of its own vessel, states go over UDP between clients, the clocks are compared | The first large shared world for Orbiter. The last version we found is for Orbiter 2016, OMX is based on it |
+| [OMX](https://gitlab.com/SecretBoxx/omx) | since 2022 | A continuation of OMP, GPLv2: everyone computes their own vessels, time is real, the server keeps copies of the vessels | A persistent universe over the internet, still being developed. Orbiter 2016 |
+| Multiplayer Lite | 2024 | A server on the internet and a client plugin | Quick meetings of pilots without preparation. Orbiter 2016 |
+| Project Hamac, IRCMFD, Multiorb | various | Early experiments | Showed that flying together in Orbiter is possible |
 
-In OMP each computer computes the physics of its own vessel. With this design the worlds slowly
-drift apart, so docking vessels of different players and time acceleration are hard to do.
-We have not run the other projects or studied their code; whether they work with Orbiter 2024
-and 2026 x64 is not checked. OMX is still being developed.
+Each project solves its own task, and it is wrong to rank them as "better" or "worse". We have read the
+code of OMX (the `inDev` branch, 30 December 2026); the other projects we have not run or studied.
+
+If every computer computes its own vessel, the world does not depend on one machine, and one's own
+vessel responds at once. So this design suits a persistent universe. Docking vessels of different
+players is harder in it, and it does not aim at shared time acceleration. Docking and shared time are
+exactly what the club needs, so in OLC one computer computes the physics. The price: the flight depends
+on the host, and there are few participants.
 
 What makes OLC different: one physics on the host; a modern Orbiter with an open core where
 hooks can be proposed; a narrow goal — a LAN, 2–4 people.

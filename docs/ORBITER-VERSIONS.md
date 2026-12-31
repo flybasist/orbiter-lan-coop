@@ -60,8 +60,9 @@ computers on one local network. It goes into an ordinary official Orbiter; Orbit
 - **Local network only,** cable or Wi-Fi. It has not been checked over the internet and has no protection: do not
   open the OLC port on your router.
 
-There were attempts at an Orbiter multiplayer before: the best known is OMP (2006–2017), but it was never
-finished, and in it everyone computed the physics of their own vessel. In OLC there is one physics for everyone.
+People have flown together in Orbiter for a long time. The best known project is OMP (2006–2017), and OMX
+continues it: a persistent universe over the internet where everyone computes their own vessel. OLC solves
+another task, a group flight on one network, so one computer computes the physics in it.
 
 ## 4. The history of OLC
 
