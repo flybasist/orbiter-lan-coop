@@ -5,7 +5,9 @@
 Shared flights in the [Orbiter](https://github.com/orbitersim/orbiter) space flight simulator
 over a local network: several people in one simulation from different computers.
 
-> Status: version 0.2 for the official Orbiter 2026, getting ready for tests by people. A pilot connects with a button in
+![Two docked DeltaGliders above the Earth, the screen of an OLC participant](docs/images/docking.jpg)
+
+> Status: version 0.2 for the official Orbiter 2026, handed over for tests by people. A pilot connects with a button in
 > Launchpad, gets the host's world and flies their own vessel; everyone sees the dockings and vessel
 > mechanisms; the flight director sets a shared pause and time acceleration, saves the world and records
 > the flight with the stock Orbiter recorder. Checked on test rigs over the network between machines; docking of two pilots and a lesson
@@ -30,10 +32,25 @@ the vessels of two players works the same way as in a single-player game.
 - The official Orbiter 2026 x64 and the same set of add-ons on all computers.
 - The computers are on one local network.
 
-## Installation and running
+## Try it
 
-The package for testers and its installation — [docs/PACKAGE.md](docs/PACKAGE.md). Building from
-source — [docs/QUICKSTART.md](docs/QUICKSTART.md), the work plan — [docs/PLAN.md](docs/PLAN.md).
+You do not have to build anything. The repository has the source code and the instructions, the ready plugin is on the
+releases page.
+
+1. Download the official [Orbiter 2026 x64](https://cdn.openorbiter.space/orbiter-releases/Orbiter-2026-x64.zip) (4.25 GB).
+2. Download the OLC archive from the [releases page](https://github.com/flybasist/orbiter-lan-coop/releases/latest). It has the plugin, scenarios and instructions in PDF in
+   English and Russian. Start with the file "Read first".
+3. Install by [PACKAGE.md](docs/PACKAGE.md).
+4. Check the computer by [PC-CHECK.md](docs/PC-CHECK.md): you do not have to be able to fly.
+5. Fly in a pair or a group: the [pilot guide](docs/PILOT-GUIDE.md) and the
+   [test procedure](docs/TEST-PROCEDURE.md) with a report form.
+
+Write what worked and what did not in [issues](https://github.com/flybasist/orbiter-lan-coop/issues): any feedback
+matters to us.
+
+![A group of Shuttle-A above the Moon](docs/images/moon.jpg)
+
+Building from source — [docs/QUICKSTART.md](docs/QUICKSTART.md), the work plan — [docs/PLAN.md](docs/PLAN.md).
 
 ## Important
 

@@ -2,7 +2,7 @@
 
 # The test package: installation
 
-For those who install OLC on their computer to check it. The package has the OLC
+For those who install OLC on their computer to check it. Nothing has to be built: the plugin is ready. The package has the OLC
 plugin `0.2` for the official Orbiter 2026.
 
 ## 1. What you need
@@ -10,7 +10,7 @@ plugin `0.2` for the official Orbiter 2026.
 | What | Size | Where to get it |
 |---|---|---|
 | **Orbiter 2026, 64-bit** — `Orbiter-2026-x64.zip` | 4.25 GB | <https://cdn.openorbiter.space/orbiter-releases/Orbiter-2026-x64.zip> — the link from the release page <https://github.com/orbitersim/orbiter/releases/tag/2026>. You may also be given the archive on a flash drive |
-| **The OLC plugin** — `olc-plugin-0.2.zip` | about 0.2 MB | In this package: the plugin, the `OLC-test` scenarios, starting settings, license texts |
+| **The OLC plugin** — `olc-plugin-0.2.zip` | about 0.2 MB | In the test package `OLC-test-round2.zip` from the [v0.2 release](https://github.com/flybasist/orbiter-lan-coop/releases/tag/v0.2) page; if you were given the package, it is already there. Inside are the plugin, the `OLC-test` scenarios, starting settings, license texts |
 | **DirectX End-User Runtime (June 2010)** | about 100 MB | Microsoft: <https://www.microsoft.com/download/details.aspx?id=8109> |
 
 The computer: Windows 10 or 11, 64-bit, an Intel or AMD processor, a graphics card (an integrated one

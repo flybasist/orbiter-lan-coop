@@ -1,6 +1,8 @@
 **English** · [Русский](ru/QUICKSTART.md)
 
-# Quick start
+# Quick start for developers
+
+**Need the ready plugin, not a build?** Go to [PACKAGE.md](PACKAGE.md).
 
 Setting up a developer environment (Windows and building Orbiter from source at the base
 commit), building the plugin and running the host and the client. The commands come from

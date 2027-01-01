@@ -11,18 +11,27 @@ and what is next — `PLAN.md` and `CHANGELOG.md`.
 
 ## Contents
 
+### For pilots and testers
+
+Read in this order: installation, computer check, pilot guide, tests.
+
+| File | What it covers |
+|---|---|
+| [PACKAGE.md](PACKAGE.md) | The test package: what to download, installation, common errors, building the archive |
+| [PC-CHECK.md](PC-CHECK.md) | Computer check: the picture, the frame rate, the link between two machines; no knowledge of Orbiter needed |
+| [PILOT-GUIDE.md](PILOT-GUIDE.md) | Pilot guide: scenarios, controls, docking, the Moon, the flight director |
+| [TEST-PROCEDURE.md](TEST-PROCEDURE.md) | The procedure of space tests by people: roles, what to press, what is expected, the report form |
+| [ORBITER-VERSIONS.md](ORBITER-VERSIONS.md) | Orbiter 2016, 2024 and the OLC build: what changed, what OLC is and its history — for testers |
+
+### For developers
+
 | File | What it covers |
 |---|---|
 | [QUICKSTART.md](QUICKSTART.md) | Setting up a developer environment and building Orbiter from source |
-| [PILOT-GUIDE.md](PILOT-GUIDE.md) | Pilot guide: scenarios, controls, docking, the Moon, the flight director |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the plugin is built and why it is done this way |
 | [PROTOCOL.md](PROTOCOL.md) | Network protocol version 7: channels, messages, fields |
 | [PLAN.md](PLAN.md) | Work stages, prototype criteria, test rigs |
 | [TEXTURES.md](TEXTURES.md) | Where textures and kernels come from, sizes, licenses and the contents of the test archive |
-| [PACKAGE.md](PACKAGE.md) | The test package: what to download, installation, common errors, building the archive |
-| [PC-CHECK.md](PC-CHECK.md) | Computer check: the picture, the frame rate, the link between two machines; no knowledge of Orbiter needed |
-| [ORBITER-VERSIONS.md](ORBITER-VERSIONS.md) | Orbiter 2016, 2024 and the OLC build: what changed, what OLC is and its history — for testers |
-| [TEST-PROCEDURE.md](TEST-PROCEDURE.md) | The procedure of space tests by people: roles, what to press, what is expected, the report form |
 | [SMOOTHING.md](SMOOTHING.md) | Motion smoothing: state rate, buffer delay and interpolation method based on the model results |
 | [RESEARCH.md](RESEARCH.md) | Research: Orbiter, other multiplayer projects, Linux and macOS, licenses, releases |
 | [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md) | Map of the Orbiter core: what the plugin relies on, with references to the code |
@@ -47,6 +56,7 @@ Do not rescan the whole repository: the map below is enough.
 | `README.md`, `README.ru.md` | A short description for a human (English and Russian versions). |
 | `CHANGELOG.md`, `CHANGELOG.ru.md` | Change history. |
 | `docs/`, `docs/ru/` | All other documentation: the English version is in `docs/`, the Russian one (the source) is in `docs/ru/`. It must always match the code. |
+| `docs/images/` | Pictures for the README. |
 | `CMakeLists.txt` | Root CMake build. The build folder is always `orbiter-lan-coop.out`. |
 | `core/` | The `olc-core` network core: the protocol and everything that does not depend on Orbiter (`ARCHITECTURE.md`, section 6). |
 | `tests/` | Core tests on CTest without third-party libraries; checks are in `tests/check.h`. |

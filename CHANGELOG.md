@@ -14,6 +14,8 @@ The protocol is the same, version 7.
   saved time, which shows under time acceleration. This covers the autosave, `Ctrl+Alt+S` and the world for a new participant.
 - **Linux is checked with Orbiter 2026:** the server without graphics in Wine and a client with graphics on a Steam Deck in
   Proton (tasks 3.30 and 3.43). The Microsoft libraries are needed, the recipe is in `docs/STANDS.md`.
+- **README for a newcomer:** the "Try it" section with a link to the ready plugin, pictures, a separate list for pilots
+  and testers in `docs/`.
 - **Documents:** other multiplayer projects are described with respect and more precisely (decision 66).
 
 ## v0.2 — The official Orbiter 2026, the Moon and the squadron (2026-12-30)
