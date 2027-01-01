@@ -153,10 +153,14 @@ public:
         return host_ || client_;
     }
 
-    // Hidden window timer. Outside pause clbkPreStep does the work.
+    // Hidden window timer. Outside pause clbkPreStep does the work, except for saving the world:
+    // that is right only between time steps (see host_side.h).
     void onTimer() {
         if (oapiGetPause()) {
             tick(true);
+        }
+        if (host_) {
+            host_->saveWorlds();
         }
     }
 
@@ -196,7 +200,7 @@ private:
         window_ = CreateWindowExA(0, kWindowClass, "", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr,
                                   instance_, nullptr);
         if (!window_ || !SetTimer(window_, kTimerId, kTimerIntervalMs, nullptr)) {
-            oapiWriteLogV("OLC: cannot create timer window, pause will not be synced");
+            oapiWriteLogV("OLC: cannot create timer window, no pause sync and no world saves");
         }
     }
 

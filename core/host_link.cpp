@@ -151,12 +151,12 @@ void HostLink::poll(double now) {
         } else if (!keep) {
             client.leaveReason = "connection lost";
         }
-        if (keep && !client.welcomed && !client.scenarioSent &&
+        if (keep && !client.welcomed && !client.scenarioWanted &&
             now - client.connectedAt > kHelloTimeout) {
             keep = false;
             client.leaveReason = "no HELLO received in time";
         }
-        if (keep && client.scenarioSent && now - client.connectedAt > kScenarioSendTimeout) {
+        if (keep && client.scenarioWanted && now - client.connectedAt > kScenarioSendTimeout) {
             keep = false;
             client.leaveReason = "scenario was not delivered in time";
         }
@@ -202,8 +202,8 @@ bool HostLink::handleFrames(Client& client) {
         client.lastHeard = now_;
         Reader reader(body.data(), body.size());
 
-        // A client that got its scenario has nothing more to say: the rest is ignored.
-        if (client.scenarioSent && type != static_cast<uint8_t>(TcpType::Hello)) {
+        // A client that asked for a scenario has nothing more to say: the rest is ignored.
+        if (client.scenarioWanted && type != static_cast<uint8_t>(TcpType::Hello)) {
             continue;
         }
         // Before the handshake a client may send only HELLO.
@@ -214,7 +214,7 @@ bool HostLink::handleFrames(Client& client) {
 
         switch (static_cast<TcpType>(type)) {
             case TcpType::Hello:
-                if (client.welcomed || client.scenarioSent) {
+                if (client.welcomed || client.scenarioWanted) {
                     client.leaveReason = "second HELLO";
                     return false;
                 }
@@ -503,7 +503,10 @@ bool HostLink::handleHello(Client& client, Reader& reader) {
                           std::to_string(hello.orbiterVersion));
     }
     if (hello.scenarioId == kNoScenario) {
-        return sendScenario(client, hello);
+        // The world is saved later, in sendScenarios: poll may run in the middle of a time step.
+        client.scenarioWanted = true;
+        client.player = hello.player;
+        return true;
     }
     uint8_t clientId = 0;
     if (!table_.addPlayer(clientId)) {
@@ -552,7 +555,18 @@ bool HostLink::handleHello(Client& client, Reader& reader) {
     return true;
 }
 
-bool HostLink::sendScenario(Client& client, const Hello& hello) {
+void HostLink::sendScenarios() {
+    for (size_t i = 0; i < clients_.size();) {
+        Client& client = clients_[i];
+        if (client.scenarioWanted && !client.scenarioSent && !sendScenario(client)) {
+            dropClient(i, client.leaveReason);
+        } else {
+            i++;
+        }
+    }
+}
+
+bool HostLink::sendScenario(Client& client) {
     // Without a free place the client would load the scenario for nothing and be refused afterwards.
     if (table_.playerCount() >= table_.maxPlayers()) {
         return reject(client, RejectReason::NoFreeSlots, "no free player slots");
@@ -580,7 +594,7 @@ bool HostLink::sendScenario(Client& client, const Hello& hello) {
     sendMessage(client, TcpType::Scenario, body);
     client.scenarioSent = true;
     log("OLC host: sent scenario #" + std::to_string(scenario.scenarioId) + " (" +
-        std::to_string(scenario.data.size()) + " bytes) to player '" + hello.player + "'");
+        std::to_string(scenario.data.size()) + " bytes) to player '" + client.player + "'");
     return true;
 }
 

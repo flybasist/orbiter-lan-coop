@@ -96,7 +96,7 @@ vessel (`ORBITER-INTERNALS.md`, section 23); OLC does not do it yet, not checked
 
 | Task | Call | Catch |
 |---|---|---|
-| Save the world | `oapiSaveScenario (fname, desc)` | Only to a file in `Scenarios`, subfolders must exist |
+| Save the world | `oapiSaveScenario (fname, desc)` | Only to a file in `Scenarios`, subfolders must exist. Call it between time steps, not from `clbkPreStep` |
 | Load a scenario at run time | — | There is no SDK function; the plugin can close the session and start a scenario through Launchpad itself (`ORBITER-INTERNALS.md`, section 18) |
 | Create a vessel | `oapiCreateVesselEx (name, classname, &vs2)` | **No class file — Orbiter terminates.** First check `Config\Vessels\<class>.cfg` |
 | Delete a vessel | `oapiDeleteVessel (h)` | Deleted at the end of the frame; the last vessel that can have the focus cannot be deleted |

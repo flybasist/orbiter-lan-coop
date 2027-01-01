@@ -306,6 +306,12 @@ Empty when an ImGui window has taken the keyboard.
 - `oapiSaveScenario (fname, desc)` (`OrbiterAPI.h:6375`, `Orbiter.cpp:1496`) writes **only to
   a file** in the `Scenarios` folder. Contents: description, system and date, focus, camera, panel,
   all vessels (`Vessel::Write`, `Vessel.cpp:8650`: name, class, `clbkSaveState` lines).
+- **The world must be saved between time steps.** In the middle of a step (`clbkPreStep`, `clbkPostStep`) Orbiter
+  writes the new time (`td.MJD1`) but still the old vessel positions (`GPos ()` takes them from `s0`, and the new ones
+  get there in `EndTimeStep`). The vessels in the file are one step behind: in a low orbit about 130 m at x1 and 60
+  frames per second, and as many times more under time acceleration (a calculation, not a measurement). This is
+  issue [792](https://github.com/orbitersim/orbiter/issues/792) in Orbiter. The OLC host saves the world from the window
+  timer: Orbiter handles Windows messages between steps (`Orbiter.cpp:1087-1095`), and its own quick save works there too.
 - **A scenario cannot be loaded from a plugin at run time through the SDK.** There is no function;
   the internal `Orbiter::Launch` (`Orbiter.cpp:707`) is called only from Launchpad and from the
   command line (`-s`). `oapiExitOrbiter` simply ends the process. But the plugin can
@@ -471,9 +477,19 @@ project is checked regularly. Since 2026-12-30 (decision 62) the base is pinned 
 5. Look at the fork [OrbiterXR](https://github.com/OrbiterXR/orbiter-xr) (the subsection below) and add the
    outcome to the same line of the log.
 6. Look at the feedback on OLC: the forum thread and the issues (the subsection "Feedback from people" below), the outcome goes into the same line.
+   Also see what is new in the issues from the subsection "Orbiter issues we watch".
 7. Moving the base commit (only by the owner's decision, see above): replace the hash in both language versions of `README.md` from `docs/`
    (condition 3), this file, `SDK-CHEATSHEET.md`, `QUICKSTART.md`, `CREDITS.md`, `tools/package/THIRD-PARTY-NOTICES.txt`, the `ORBITER_COMMIT` variable in
    `.github/workflows/build.yml` (the full hash) and add a line to the log below.
+
+### Orbiter issues we watch
+
+- **[792](https://github.com/orbitersim/orbiter/issues/792): saving in the middle of a step** writes the new time with the
+  old vessel positions. OLC works around it on its side (task 3.42) and does not need the fix in Orbiter. What matters
+  is how it is made: if `oapiSaveScenario` starts to delay writing until the end of the step, the host will read an old
+  file or find none, and a new participant will not get the world (`saveWorld` in `plugin/host_side.cpp` reads the file
+  right after saving). Then the host must learn to wait for the file before we move to a new release. To look:
+  `gh issue view 792 -R orbitersim/orbiter --comments`.
 
 ### The OrbiterXR fork
 

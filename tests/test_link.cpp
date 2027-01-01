@@ -79,6 +79,7 @@ bool waitFor(olc::HostLink& host, std::initializer_list<olc::ClientLink*> client
     double deadline = now() + seconds;
     while (now() < deadline) {
         host.poll(now());
+        host.sendScenarios();
         for (olc::ClientLink* client : clients) {
             client->poll(now());
         }
@@ -1153,6 +1154,36 @@ void testScenarioRequest() {
     CHECK(again.hasScenario() && again.scenario().scenarioId == 2);
 }
 
+// poll only notes the request: the world is saved in sendScenarios, which the plugin calls between
+// time steps.
+void testScenarioWaitsForSave() {
+    TestHost host;
+    int saves = 0;
+    host.makeScenario = [&](olc::Scenario& scenario) {
+        saves++;
+        scenario.name = "World";
+        scenario.data = {1, 2, 3};
+        return true;
+    };
+    CHECK(host.start());
+    fillHost(host);
+    olc::ClientLink client;
+    olc::ClientConfig config = makeClientConfig(host);
+    config.scenarioId = olc::kNoScenario;
+    CHECK(client.start(config, now()));
+    for (int i = 0; i < 200; i++) {
+        host.link.poll(now());
+        client.poll(now());
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    CHECK(saves == 0);
+    CHECK(!client.hasScenario());
+    CHECK(client.state() != olc::ClientLink::State::Closed);  // connected and waiting
+
+    CHECK(waitFor(host.link, {&client}, [&]() { return client.hasScenario(); }));
+    CHECK(saves == 1);
+}
+
 // The host cannot give a scenario: REJECT with a clear reason, and the client has no file.
 void testScenarioUnavailable() {
     TestHost noSave;  // makeScenario is not set
@@ -1639,6 +1670,7 @@ int main() {
     testObserverFlag();
     testPlayersList();
     testScenarioRequest();
+    testScenarioWaitsForSave();
     testScenarioUnavailable();
     testMessageBeforeHello();
     testPlayerLimit();

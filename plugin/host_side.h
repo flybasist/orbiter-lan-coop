@@ -2,7 +2,6 @@
 //
 // tick is called every frame (clbkPreStep) and by a timer while paused:
 // - accept client connections and messages (HostLink::poll);
-// - save the world on the flight director's request and by timer (SAVE_REQUEST, AutosaveMinutes);
 // - apply the flight director's pause and time acceleration (TIME_REQUEST);
 // - at StateRate capture the states of all vessels (GetStatusEx) and send
 //   WORLD_STATE; while paused - at most kPausedStateRate times per second;
@@ -14,6 +13,12 @@
 //   kAnimThreshold, at most kAnimRate times per second per vessel (task 4A.2, decision 58);
 // - a vessel came to rest on a surface - LANDED at once; landed vessels are repeated in LANDED
 //   every kLandedRepeat seconds, so that clients that connect later learn about them too.
+//
+// Saving the world: for a connecting client (SCENARIO), on the flight director's request
+// (SAVE_REQUEST) and by timer (AutosaveMinutes). It is done in saveWorlds, between time steps, and
+// not in tick. In the middle of a step Orbiter writes the new time with the old vessel positions, so
+// the saved vessels are one step behind (orbitersim/orbiter issue 792).
+//
 // Vessels and bodies are taken at session start. A vessel created during the session gets a
 // number at the next state capture and goes to clients in VESSEL_ADDED together with its
 // state; a deleted vessel goes to clients in VESSEL_REMOVED at once.
@@ -49,6 +54,10 @@ public:
 
     // now - oapiGetSysTime; paused - Orbiter is paused (call from the timer).
     void tick(double now, bool paused);
+
+    // Saves the world for everyone who waits for it. Call it from the window timer only: Orbiter
+    // handles window messages between time steps.
+    void saveWorlds();
 
     // A vessel was deleted: do not touch its handle any more.
     void onDeleteVessel(OBJHANDLE vessel);
@@ -98,8 +107,6 @@ private:
     void applyKeys();
     // TIME_REQUEST from the flight director: pause and time acceleration of the host world.
     void applyTimeRequests();
-    // SAVE_REQUEST from the flight director and the autosave timer (task 5.4); wallNow - wall clock.
-    void applySaves(double wallNow);
     void sendFuel();
     // Finds animations that changed since the last scan and sends them in ANIM_STATE.
     void sendAnimations(double now);

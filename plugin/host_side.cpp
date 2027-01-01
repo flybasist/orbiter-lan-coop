@@ -270,7 +270,6 @@ void HostSide::tick(double now, bool paused) {
     lastFrameAt_ = frameAt;
     link_.poll(now);
     applyTimeRequests();
-    applySaves(frameAt);
     if (!paused) {
         applyInputs(now);
         applyKeys();
@@ -316,7 +315,9 @@ void HostSide::applyTimeRequests() {
                   request.paused != 0 ? "on" : "off", request.warp);
 }
 
-void HostSide::applySaves(double wallNow) {
+void HostSide::saveWorlds() {
+    const double wallNow = wallClock();
+    link_.sendScenarios();
     // The first autosave comes one full interval after the start.
     const double interval = config_.autosaveMinutes * 60.0;
     if (nextAutosave_ < 0.0) {

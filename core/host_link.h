@@ -185,6 +185,10 @@ public:
     // first. The plugin applies the last one (oapiSetPause, oapiSetTimeAcceleration).
     std::vector<TimeRequest> takeTimeRequests();
 
+    // Saves the world for the clients that asked for a scenario since the last call and sends it to
+    // them. Call it between time steps only: see "Saving the world" in host_side.h of the plugin.
+    void sendScenarios();
+
     // Takes the number of SAVE_REQUEST messages from the director that came since the last call.
     // The plugin saves the world once if it is not zero.
     int takeSaveRequests();
@@ -229,6 +233,7 @@ private:
         bool haveInputSeq = false; // got at least one INPUT
         uint32_t lastInputSeq = 0; // seq of the last accepted INPUT
         std::map<uint16_t, LastInput> inputs;  // latest INPUT by net_id
+        bool scenarioWanted = false;  // asked for a scenario in HELLO, will not become a player
         bool scenarioSent = false; // SCENARIO is in the queue: disconnect once it has gone out
         std::string leaveReason;   // why we disconnect; set when handleFrames returned false
     };
@@ -236,8 +241,9 @@ private:
     // Parses the client's TCP messages. false - the client must be disconnected.
     bool handleFrames(Client& client);
     bool handleHello(Client& client, Reader& reader);
-    // Answers a HELLO with kNoScenario: puts SCENARIO into the queue or sends REJECT.
-    bool sendScenario(Client& client, const Hello& hello);
+    // Answers a HELLO with kNoScenario: puts SCENARIO into the queue or sends REJECT. false - the
+    // client must be disconnected.
+    bool sendScenario(Client& client);
     // Handles KEY of a welcomed client. false - the message is broken.
     bool handleKey(Client& client, Reader& reader);
     // Handles TIME_REQUEST of a welcomed client. false - the message is broken.
