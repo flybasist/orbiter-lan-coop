@@ -132,7 +132,7 @@ The detailed key table is in [SDK-CHEATSHEET.md](SDK-CHEATSHEET.md), section 3.
 
 - Orbiter built from `orbitersim/orbiter` at the base commit (see [README.md](README.md),
   condition 3), the same on all computers, with the same add-ons.
-- Windows 10/11 x64. On Linux via Wine the server without graphics is checked; the picture under Wine and Proton only without a graphics card (`STANDS.md`).
+- Windows 10/11 x64. On Linux via Wine the server without graphics is checked; a client with graphics is checked on a Steam Deck under Proton (`STANDS.md`).
 - Vessel collisions are off on all machines (`VesselCollision = FALSE` in `Orbiter.cfg`, the package
   has it so): on a client the local calculation would argue with the host's states, and near vessels
   the core itself drops time acceleration to x1 ([ORBITER-INTERNALS.md](ORBITER-INTERNALS.md), section 22).

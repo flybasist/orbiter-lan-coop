@@ -26,7 +26,7 @@ the vessels of two players works the same way as in a single-player game.
 
 ## Requirements
 
-- Windows 10/11 x64 on all computers (on Linux via Wine only the server without graphics is checked).
+- Windows 10/11 x64 on all computers (on Linux the server without graphics is checked in Wine and a client on a Steam Deck in Proton).
 - The official Orbiter 2026 x64 and the same set of add-ons on all computers.
 - The computers are on one local network.
 

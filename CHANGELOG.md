@@ -12,6 +12,8 @@ The protocol is the same, version 7.
 - **The host's goodbye is not lost:** on Windows a client could take the end of the session for a lost connection.
 - **The host saves the world between time steps** (task 3.42): before, the vessels in the file were one step behind the
   saved time, which shows under time acceleration. This covers the autosave, `Ctrl+Alt+S` and the world for a new participant.
+- **Linux is checked with Orbiter 2026:** the server without graphics in Wine and a client with graphics on a Steam Deck in
+  Proton (tasks 3.30 and 3.43). The Microsoft libraries are needed, the recipe is in `docs/STANDS.md`.
 - **Documents:** other multiplayer projects are described with respect and more precisely (decision 66).
 
 ## v0.2 — The official Orbiter 2026, the Moon and the squadron (2026-12-30)

@@ -30,7 +30,7 @@ Orbiter is a Windows x64 program. Everything else runs it through emulation or W
 |---|---|---|
 | Windows 10/11 x64 | Everything: build, host, client, host without graphics | The reference. At least one is needed |
 | Windows 11 ARM (a virtual machine on a Mac) | Everything, but Orbiter x64 runs through emulation | Convenient for development; FPS and smoothness are not meaningful |
-| Linux x64 + Wine or Proton (including Steam Deck) | The OLC server without graphics under Wine 10 is checked on Orbiter 2026; a client with graphics starts under Wine and Proton, checked only with drawing by the processor (task 3.43); a graphics card and Steam Deck are not checked; not the plugin build | A server without graphics; checking clients on Linux |
+| Linux x64 + Wine or Proton (including Steam Deck) | The OLC server without graphics under Wine 10 is checked on Orbiter 2026; a client with graphics is checked on a Steam Deck under Proton 11 (task 3.30), under plain Wine only with drawing by the processor (task 3.43); not the plugin build | A server without graphics; checking clients on Linux |
 | Linux x64 or ARM without Wine | Building and testing the `olc-core` network core | A second machine for network tests; Orbiter does not run |
 | macOS | Building and testing `olc-core`, the agent's session | Orbiter does not run natively; the project does not check Wine on Mac |
 | FreeBSD, other systems, 32-bit Windows | — | Supported by neither Orbiter nor OLC. Makes no sense |
@@ -210,13 +210,15 @@ the processor draws it, so the speed and the controls are not checked.
 
 ### 8.4. Steam Deck (`client`)
 
-Not checked.
-
+Checked on 2027-01-01 on a Steam Deck OLED (SteamOS 3.9, Proton 11.0, task 3.30): 90 frames per second, connecting,
+docking and keys work. It was started over SSH in desktop mode; starting from the Steam library, gaming mode and the
+buttons of the device are not checked.
 
 1. Desktop mode, a password for the `deck` user, `sshd` is enabled with
    `sudo systemctl enable --now sshd`.
 2. Orbiter is added to Steam as a non-Steam game and runs through Proton. The Microsoft libraries are needed here too
-   (section 8.3).
+   (section 8.3): without them Proton 11.0 does not compile the shaders. The files go into `drive_c/windows/system32` of
+   the game's prefix, and the Steam launch options get `WINEDLLOVERRIDES=d3dx9_43,d3dcompiler_43=n %command%`.
 
 ### 8.5. Linux or macOS for the network core (`core-tests`)
 
