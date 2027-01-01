@@ -212,7 +212,7 @@ the processor draws it, so the speed and the controls are not checked.
 
 Checked on 2027-01-01 on a Steam Deck OLED (SteamOS 3.9, Proton 11.0, task 3.30): 90 frames per second, connecting,
 docking and keys work. It was started over SSH in desktop mode; starting from the Steam library, gaming mode and the
-buttons of the device are not checked.
+buttons of the device are not checked: this is not a priority.
 
 1. Desktop mode, a password for the `deck` user, `sshd` is enabled with
    `sudo systemctl enable --now sshd`.
