@@ -57,8 +57,8 @@ Values of the `roles` field in `stands.yaml`:
 - **For the whole of stage 1:** a second machine on the same network — to check real loss and
   delays, not an exchange inside one machine. At least one of the two is Windows x64 without
   emulation: smoothness is judged on it.
-- **Further, as desired:** Linux via Wine or Proton, Steam Deck, different Windows versions —
-  checking clients, not the idea.
+- **Linux on a par with Windows (decision 67):** a server under Wine and a participant with graphics under Proton, now
+  these are Ubuntu and a Steam Deck. As desired — different Windows versions.
 
 ## 5. Access
 
