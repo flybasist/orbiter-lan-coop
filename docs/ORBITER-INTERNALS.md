@@ -309,7 +309,7 @@ Empty when an ImGui window has taken the keyboard.
 - **The world must be saved between time steps.** In the middle of a step (`clbkPreStep`, `clbkPostStep`) Orbiter
   writes the new time (`td.MJD1`) but still the old vessel positions (`GPos ()` takes them from `s0`, and the new ones
   get there in `EndTimeStep`). The vessels in the file are one step behind: in a low orbit about 130 m at x1 and 60
-  frames per second, and as many times more under time acceleration (a calculation, not a measurement). This is
+  frames per second, and as many times more under time acceleration (confirmed by a measurement, task 3.42). This is
   issue [792](https://github.com/orbitersim/orbiter/issues/792) in Orbiter. The OLC host saves the world from the window
   timer: Orbiter handles Windows messages between steps (`Orbiter.cpp:1087-1095`), and its own quick save works there too.
 - **A scenario cannot be loaded from a plugin at run time through the SDK.** There is no function;

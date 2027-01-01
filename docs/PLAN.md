@@ -409,7 +409,7 @@ reaches a vessel on the host"; [ORBITER-INTERNALS.md](ORBITER-INTERNALS.md), sec
 | 3.39 | Merge the branch into `main`, set the tag `v0.2`, hand the round 2 package to the club for the January tests (decisions 59, 60) | The owner | The club has the package | done (2026-12-31): the club has the package; the merge and the tag `v0.2` are done on 2026-12-30; the 0.2 package was frozen the same day and no longer changes (fixes go into the next package), a volunteer with a Windows computer gets the same one (3.38); the package is open to everyone in the [v0.2 release](https://github.com/flybasist/orbiter-lan-coop/releases/tag/v0.2), the owner wrote about it [on the Orbiter forum](https://www.orbiter-forum.com/threads/43945/) on 2026-12-30 |
 | 3.40 | From the club's feedback and the hardware check decide where OLC goes and write the questions to the Orbiter community | The owner, the main session | A decision in `DECISIONS.md`, the owner has the list of questions | waits for people: the club has the 0.2 package since 2026-12-31, the tests are in January 2027 |
 | 3.41 | The client reconnects by itself after a lost connection or a host failure, the protocol does not change | Mac (core) + rigs | The client comes back by itself, the pilot gets their vessel, the states match the host | done (2026-12-31): results below |
-| 3.42 | Save the world between time steps: autosave, `Ctrl+Alt+S` and the world for a new participant ([issue 792](https://github.com/orbitersim/orbiter/issues/792) in Orbiter, section 8 of `ORBITER-INTERNALS.md`) | Mac + rigs | The positions and the time in the file match at x1, x10 and x100; a participant connects as before | the code is ready (2027-01-01): the host saves from the window timer, the core answers a request for the world in `sendScenarios`; 14 of 14 tests on the Mac. Waits for the rigs: compare the shift before and after |
+| 3.42 | Save the world between time steps: autosave, `Ctrl+Alt+S` and the world for a new participant ([issue 792](https://github.com/orbitersim/orbiter/issues/792) in Orbiter, section 8 of `ORBITER-INTERNALS.md`) | Mac + rigs | The positions and the time in the file match at x1, x10 and x100; a participant connects as before | done (2027-01-01): the host saves from the window timer, the core answers a request for the world in `sendScenarios`; results below |
 
 **Results of task 3.41 (2026-12-31).** The host on Windows 11 and a client on Windows 10 without graphics, a client with
 a picture on Windows 11 ARM, Orbiter 2026. The clients went through a relay that stopped passing data on command.
@@ -429,6 +429,23 @@ a picture on Windows 11 ARM, Orbiter 2026. The clients went through a relay that
   about the lost connection now stays until the connection is back: before, it disappeared after 20 s.
 
 Not checked on the rigs: a really pulled cable.
+
+**Results of task 3.42 (2027-01-01).** A script asked the host for the world about 130–150 times per run, like a new
+participant. The position of `GL-01` in every file was compared with the host's recorded trajectory at the time from the
+same file. The median shift:
+
+| Host | Plugin | x1 | x10 | x100 |
+|---|---|---|---|---|
+| With graphics, about 60 frames per second | before the fix | 128 m | 1325 m | 12,989 m |
+| With graphics | after | 0.02 m | 0.02 m | 0.02 m |
+| Without graphics, about 11,000 steps per second | before the fix | 0.7 m | 7.8 m | 81 m |
+| Without graphics | after | 0.02 m | 0.02 m | 0.02 m |
+
+The remaining 2 cm is the precision of the time in the file. The autosave at x100 on the host with graphics: 8 km before,
+less than 1 cm now. The error hardly hurt a host without graphics: its step is very short.
+
+A participant with a picture connected with "Connect" to a paused host, got the world and saw the pause; `Ctrl+Alt+S` of
+the flight director saved a file while paused. The tests passed on the Mac and on Windows, 14 of 14.
 
 **Results of task 3.0 (2026-11-18).** The wired Proxmox pair (host Windows 11, client Windows 10, without
 graphics), the recorded DeltaGlider flight, 180 s per set, RTT 0.3–0.5 ms:
