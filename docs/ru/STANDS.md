@@ -30,7 +30,7 @@ Orbiter — программа для Windows x64. Всё остальное з�
 |---|---|---|
 | Windows 10/11 x64 | Всё: сборка, хост, клиент, хост без графики | Эталон. Нужна хотя бы одна |
 | Windows 11 ARM (виртуальная машина на Mac) | Всё, но Orbiter x64 идёт через эмуляцию | Удобно для разработки; FPS и плавность не показатель |
-| Linux x64 + Wine или Proton (в том числе Steam Deck) | Сервер OLC без графики под Wine 10 проверен (задача 3.29); клиент с картинкой, Proton и Steam Deck не проверялись; сборка плагина — нет | Сервер без графики; проверка клиентов под Linux |
+| Linux x64 + Wine или Proton (в том числе Steam Deck) | Сервер OLC без графики под Wine 10 проверен на Orbiter 2026; клиент с картинкой под Wine и Proton запускается, проверен только с отрисовкой процессором (задача 3.43); видеокарта и Steam Deck не проверялись; сборка плагина — нет | Сервер без графики; проверка клиентов под Linux |
 | Linux x64 или ARM без Wine | Сборка и тесты сетевого ядра `olc-core` | Вторая машина для сетевых тестов; Orbiter не запускается |
 | macOS | Сборка и тесты `olc-core`, сессия агента | Orbiter нативно не запускается; Wine на Mac проект не проверяет |
 | FreeBSD, другие системы, 32-битная Windows | — | Не поддерживаются ни Orbiter, ни OLC. Не имеет смысла |
@@ -187,15 +187,25 @@ PowerShell от имени администратора (`powershell -ExecutionP
 
 ### 8.3. Linux, клиент через Wine (`client`, `host`)
 
-Не проверялось: набросок по Orbiter Wiki.
+Проверено 2027-01-01 на виртуальной машине Ubuntu 26.04 без видеокарты (задача 3.43): картинка правильная, но рисует
+процессор, поэтому скорость и управление не проверены.
 
 
 1. Видеокарта с драйвером Vulkan (Mesa для AMD и Intel, проприетарный для NVIDIA).
-2. Wine из репозитория WineHQ (stable), `winetricks`; в префикс Wine — `vcrun2022` и
-   `d3dx9`; DXVK для перевода DirectX 9 в Vulkan. Точный набор — по
-   https://orbiterwiki.org/wiki/Running_Orbiter_under_Wine, уточняется на первом стенде.
+2. Wine (хватило 10.0 из Ubuntu) и `winetricks`. **Обязательно** поставить библиотеки Microsoft:
+   `winetricks -q d3dx9_43 d3dcompiler_43 d3dcompiler_47`. Без них встроенный в Wine компилятор не понимает шейдеры
+   D3D9Client, и экран остаётся чёрным. Если `winetricks` пишет «wineserver not found», указать путь в `WINESERVER`.
+   DXVK (DirectX 9 через Vulkan) с обычным Wine не проверялся. Страница Orbiter Wiki:
+   https://orbiterwiki.org/wiki/Running_Orbiter_under_Wine.
 3. Графическая сессия с автовходом пользователя `olc` — для запуска Orbiter из SSH.
 4. `openssh-server`, ключ, брандмауэр — как для любой машины.
+
+**Proton без Steam** — через `umu-launcher`, проверено с GE-Proton11-20. Те же `d3dx9_43.dll` и `d3dcompiler_43.dll`
+нужно положить в `drive_c/windows/system32` префикса и запускать с
+`WINEDLLOVERRIDES=d3dx9_43,d3dcompiler_43=n`. Без видеокарты DXVK останавливается с `VK_ERROR_DEVICE_LOST`, помогает
+`PROTON_USE_WINED3D=1`.
+
+**Серверу без графики** эти библиотеки не нужны: хватает `wine` и `xvfb-run`, команда — в `PLAN.md`, задача 3.29.
 
 ### 8.4. Steam Deck (`client`)
 
@@ -204,7 +214,8 @@ PowerShell от имени администратора (`powershell -ExecutionP
 
 1. Режим рабочего стола, пароль для пользователя `deck`, `sshd` включается через
    `sudo systemctl enable --now sshd`.
-2. Orbiter добавляется в Steam как сторонняя игра и запускается через Proton.
+2. Orbiter добавляется в Steam как сторонняя игра и запускается через Proton. Библиотеки Microsoft нужны и здесь
+   (раздел 8.3).
 
 ### 8.5. Linux или macOS для сетевого ядра (`core-tests`)
 

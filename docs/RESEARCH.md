@@ -50,7 +50,7 @@ hooks can be proposed; a narrow goal — a LAN, 2–4 people.
 ## 3. Linux and macOS
 
 - **Linux via Wine/DXVK/Proton** already works (community, OrbiterWiki). The OLC server
-  without graphics under Wine on Linux x86 is checked (task 3.29); a client with graphics and a Steam Deck are not.
+  without graphics under Wine on Linux x86 is checked (tasks 3.29 and 3.43); a client with graphics only without a graphics card, a Steam Deck is not.
 - **Native Linux** is being done by the community: the `linux` branch (Gondos, according to forum posts) and PR #561 moving to SDL3
   (+7.9/−10.6 k lines; closed on 2026-12-22 without merging, to be rewritten later). `CMakePresets.json` has build presets
   using `winegcc`. A native port is not part of OLC.
