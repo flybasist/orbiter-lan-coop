@@ -57,6 +57,7 @@ Do not rescan the whole repository: the map below is enough.
 | `CHANGELOG.md`, `CHANGELOG.ru.md` | Change history. |
 | `docs/`, `docs/ru/` | All other documentation: the English version is in `docs/`, the Russian one (the source) is in `docs/ru/`. It must always match the code. |
 | `docs/images/` | Pictures for the README. |
+| `local/` | The owner's own files, not in git: reports, original screenshots, test packages. There is no copy, so do not run `git clean -x`. |
 | `CMakeLists.txt` | Root CMake build. The build folder is always `orbiter-lan-coop.out`. |
 | `core/` | The `olc-core` network core: the protocol and everything that does not depend on Orbiter (`ARCHITECTURE.md`, section 6). |
 | `tests/` | Core tests on CTest without third-party libraries; checks are in `tests/check.h`. |

@@ -19,6 +19,9 @@
 .env
 *.log
 
+# The copy owner's own files: reports, original screenshots, packages for testers
+/local/
+
 # The copy owner's list of test rigs (example - stands.example.yaml)
 stands.yaml
 
